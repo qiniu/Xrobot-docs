@@ -25,7 +25,6 @@ POST https://xrobo.qiniuapi.com/v1/ota/
 - `Activation-Version`：激活版本（必需，设备芯片 efuse 区是否存储了有效的序列号，有则为 `2`，无则为 `1`）
 - `Device-Id`：设备的唯一标识符（必需，使用 MAC 地址或由硬件 ID 生成的伪 MAC 地址）
 - `Client-Id`：客户端的唯一标识符，由软件自动生成的 UUID v4（必需，擦除 FLASH 或重装后会变化）
-- `Serial-Number`：设备的序列号（可选；如果设备通过序列号预注册，则应传入序列号）
 - `User-Agent`：客户端的名称和版本号（必需，例如 `esp-box-3/1.5.6`）
 - `Accept-Language`：客户端当前语言（可选，例如 `zh-CN`）
 

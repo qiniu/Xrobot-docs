@@ -297,14 +297,7 @@ const preregisterDeviceBodyParams = [
     type: "array",
     required: true,
     location: "body",
-    description: "MAC地址数组，要导入的设备MAC地址列表",
-  },
-  {
-    name: "serial_numbers",
-    type: "array",
-    required: true,
-    location: "body",
-    description: "序列号数组，设备序列号列表（可为空）",
+    description: "MAC地址数组，要导入的设备MAC地址列表（标准冒号分隔格式，如 1a:2b:3c:4d:5e:6f）",
   },
 ];
 
@@ -327,8 +320,7 @@ const preregisterDeviceRequest = `{
   "agent_id": "4057d21254664408a2f58200d7ba01e0",
   "mac_addresses": [
     "F2:F1:A8:6A:C4:6B"
-  ],
-  "serial_numbers": []
+  ]
 }`;
 
 const preregisterDeviceSuccessResponse = `{
@@ -409,7 +401,6 @@ const listPreRegResponse = `{
         "id": "abc123def456",
         "agent_id": "4f3a8c7e0b6f4b5c9d3d0b8a2a1f0c9d",
         "mac_address": "00:1A:2B:3C:4D:5E",
-        "serial_number": "SN123456",
         "status": 0,
         "created_at": "2026-04-03 10:00:00"
       }
@@ -452,7 +443,6 @@ const getPreRegByMacResponse = `{
     "id": "abc123def456",
     "agent_id": "4f3a8c7e0b6f4b5c9d3d0b8a2a1f0c9d",
     "mac_address": "00:1A:2B:3C:4D:5E",
-    "serial_number": "",
     "status": 0,
     "created_at": "2026-04-03 10:00:00"
   }
