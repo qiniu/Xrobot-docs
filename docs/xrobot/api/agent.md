@@ -557,13 +557,6 @@ const updateAgentParameters = [
             description: '语音识别（ASR）配置',
             children: [
               {
-                name: 'disable_emotion',
-                type: 'boolean',
-                required: false,
-                description: '是否禁用情绪识别',
-                example: false
-              },
-              {
                 name: 'enable_auto_lang',
                 type: 'boolean',
                 required: false,
@@ -687,7 +680,6 @@ Authorization: Bearer <token>
       "enable_tts_emotion": false
     },
     "asr": {
-      "disable_emotion": false,
       "enable_auto_lang": false
     },
     "goodbye": {
