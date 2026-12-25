@@ -3,656 +3,566 @@ title: 设备 API
 ---
 
 <script setup>
-// 获取已绑定设备 API
-const getDevicesPathParams = [
-  {
-    name: "agentId",
-    type: "string",
-    required: true,
-    location: "path",
-    description: "智能体ID，用于指定要查询设备的智能体",
-  },
-];
-
-const getDevicesHeaders = [
+const authHeaders = [
   {
     name: "Authorization",
     type: "string",
     required: true,
-    description: "Bearer token，用户认证令牌",
+    description: "Bearer token 或 API-KEY，格式为 Bearer <token>",
   },
 ];
 
-const getDevicesResponse = `{
+const jsonHeaders = [
+  ...authHeaders,
+  {
+    name: "Content-Type",
+    type: "string",
+    required: true,
+    description: "application/json",
+  },
+];
+
+// 1. 获取设备列表 API
+const listDevicesQueryParams = [
+  {
+    name: "agent_id",
+    type: "string",
+    required: false,
+    in: "query",
+    description: "智能体 ID（单个）。传入时仅查询该智能体下的设备，省略则查询当前账号全部设备",
+  },
+  {
+    name: "status",
+    type: "string",
+    required: false,
+    in: "query",
+    description: "设备状态筛选：activated（已激活）、unactivated（待激活）；省略时返回两种状态的合并列表（已激活在前，待激活在后）",
+  },
+  {
+    name: "mac_address",
+    type: "string",
+    required: false,
+    in: "query",
+    description: "完整 MAC 地址精确筛选（冒号格式，大小写不敏感，如 aa:bb:cc:dd:ee:ff）；传入非法格式返回 400",
+  },
+  {
+    name: "limit",
+    type: "integer",
+    required: false,
+    in: "query",
+    description: "单页条数，默认 100，允许范围 1~1000",
+  },
+  {
+    name: "cursor",
+    type: "string",
+    required: false,
+    in: "query",
+    description: "分页游标，透传上一页返回的 next_cursor；首页省略或传空",
+  },
+];
+
+const listDevicesRequest = `GET /v1/devices?agent_id=4057d21254664408a2f58200d7ba01e0&limit=100 HTTP/1.1
+Host: xrobo.qiniu.com
+Authorization: Bearer <token>`;
+
+const listDevicesResponse = `{
   "code": 0,
-  "message": "success",
-  "data": [
-    {
-      "id": "aa:bb:cc:dd:ee:ff",
-      "userId": "user123",
-      "macAddress": "aa:bb:cc:dd:ee:ff",
-      "lastConnectedAt": "2024-01-15T10:30:00Z",
-      "autoUpdate": 1,
-      "board": "ESP32-S3",
-      "alias": "客厅音箱",
-      "agentId": "4057d21254664408a2f58200d7ba01e0",
-      "appVersion": "1.2.3",
-      "sort": 1,
-      "updater": "user123",
-      "updateDate": "2024-01-15T10:30:00Z",
-      "creator": "user123",
-      "createDate": "2024-01-10T08:00:00Z"
-    }
-  ]
+  "reqid": "req_123456",
+  "data": {
+    "devices": [
+      {
+        "id": "aa:bb:cc:dd:ee:ff",
+        "mac_address": "aa:bb:cc:dd:ee:ff",
+        "agent_id": "4057d21254664408a2f58200d7ba01e0",
+        "status": "activated",
+        "last_connected_at": "2026-11-05 10:30:00",
+        "auto_update": 1,
+        "board": "ESP32-S3",
+        "alias": "客厅音箱",
+        "app_version": "1.2.3",
+        "debug_websocket_url": "",
+        "created_at": "2026-11-01 08:00:00"
+      },
+      {
+        "id": "11111111-2222-4333-8444-555555555555",
+        "mac_address": "00:1a:2b:3c:4d:5e",
+        "agent_id": "4057d21254664408a2f58200d7ba01e0",
+        "status": "unactivated",
+        "last_connected_at": "",
+        "auto_update": 0,
+        "board": "",
+        "alias": "",
+        "app_version": "",
+        "debug_websocket_url": "",
+        "created_at": "2026-11-03 09:00:00"
+      }
+    ],
+    "next_cursor": ""
+  }
 }`;
 
-const getDevicesStatusCodes = [
+const listDevicesStatusCodes = [
   { code: 0, description: "成功获取设备列表" },
-  { code: 401, description: "未授权，token无效或已过期" },
-  { code: 404, description: "智能体不存在" },
-  { code: 500, description: "服务器内部错误" },
+  { code: 400, description: "查询参数不合法（如 mac_address/status/limit/cursor 无效或重复传 agent_id）" },
+  { code: 401, description: "未授权，token 无效或已过期" },
+  { code: 404, description: "指定智能体不存在或不属于当前账号" },
+  { code: 599, description: "服务端内部异常" },
 ];
 
-// 解绑设备 API
-const unbindDeviceBodyParams = [
+// 2. 获取设备数量 API
+const getDeviceCountsQueryParams = [
   {
-    name: "deviceId",
+    name: "agent_id",
     type: "string",
-    required: true,
-    location: "body",
-    description: "要解绑的设备ID（通常是MAC地址）",
+    required: false,
+    in: "query",
+    description: "智能体 ID（单个）。传入时统计该智能体下的设备数量；省略或传空统计当前账号全部设备（不支持多值或逗号拼接）",
   },
 ];
 
-const unbindDeviceHeaders = [
-  {
-    name: "Authorization",
-    type: "string",
-    required: true,
-    description: "Bearer token，用户认证令牌",
-  },
-  {
-    name: "Content-Type",
-    type: "string",
-    required: true,
-    description: "application/json",
-  },
-];
+const getDeviceCountsRequest = `GET /v1/devices/counts?agent_id=4057d21254664408a2f58200d7ba01e0 HTTP/1.1
+Host: xrobo.qiniu.com
+Authorization: Bearer <token>`;
 
-const unbindDeviceRequest = `{
-  "deviceId": "aa:bb:cc:dd:ee:ff"
-}`;
-
-const unbindDeviceResponse = `{
+const getDeviceCountsResponse = `{
   "code": 0,
-  "message": "设备解绑成功"
-}`;
-
-const unbindDeviceStatusCodes = [
-  { code: 0, description: "解绑成功" },
-  //   { code: 400, description: '请求参数错误' },
-  //   { code: 401, description: '未授权，token无效或已过期' },
-  //   { code: 404, description: '设备不存在或未绑定' },
-  //   { code: 500, description: '服务器内部错误' }
-];
-
-// 绑定设备 API
-const bindDevicePathParams = [
-  {
-    name: "agentId",
-    type: "string",
-    required: true,
-    location: "path",
-    description: "智能体ID，设备将绑定到此智能体",
-  },
-  {
-    name: "deviceCode",
-    type: "string",
-    required: true,
-    location: "path",
-    description: "设备激活码，用于验证设备身份",
-  },
-];
-
-const bindDeviceHeaders = [
-  {
-    name: "Authorization",
-    type: "string",
-    required: true,
-    description: "Bearer token，用户认证令牌",
-  },
-];
-
-const bindDeviceResponse = `{
-  "code": 0,
-  "msg": "success",
+  "reqid": "req_123456",
   "data": {
-    "macAddress": "aa:bb:cc:dd:ee:ff"
+    "activated_count": 12,
+    "unactivated_count": 3
   }
 }`;
 
-const bindDeviceStatusCodes = [
-  { code: 0, description: "绑定成功" },
-  { code: 400, description: "设备激活码无效或已使用" },
-  { code: 401, description: "未授权，token无效或已过期" },
-  { code: 404, description: "智能体不存在" },
-  { code: 409, description: "设备已被绑定" },
-  { code: 500, description: "服务器内部错误" },
+const getDeviceCountsStatusCodes = [
+  { code: 0, description: "成功获取设备数量" },
+  { code: 400, description: "重复传 agent_id 或包含逗号拼接的多个 ID" },
+  { code: 401, description: "未授权，token 无效或已过期" },
+  { code: 404, description: "指定智能体不存在或不属于当前账号" },
+  { code: 599, description: "服务端内部异常" },
 ];
 
-// 更新设备信息 API
-const updateDevicePathParams = [
+// 3. 按 MAC 查询设备详情 API
+const getDeviceDetailPathParams = [
   {
-    name: "id",
+    name: "mac_address",
     type: "string",
     required: true,
-    location: "path",
-    description: "设备ID（通常是MAC地址）",
+    in: "path",
+    description: "设备 MAC 地址，格式如 aa:bb:cc:dd:ee:ff（大小写不敏感）",
   },
 ];
 
-const updateDeviceBodyParams = [
-  {
-    name: "alias",
-    type: "string",
-    required: false,
-    location: "body",
-    description: "设备别名，用户自定义的设备名称",
-  },
-  {
-    name: "autoUpdate",
-    type: "number",
-    required: false,
-    location: "body",
-    description: "自动更新开关，0关闭，1开启",
-  },
-  {
-    name: "sort",
-    type: "number",
-    required: false,
-    location: "body",
-    description: "排序值，数字越小排序越靠前",
-  },
-];
+const getDeviceDetailRequest = `GET /v1/devices/aa:bb:cc:dd:ee:ff HTTP/1.1
+Host: xrobo.qiniu.com
+Authorization: Bearer <token>`;
 
-const updateDeviceHeaders = [
-  {
-    name: "Authorization",
-    type: "string",
-    required: true,
-    description: "Bearer token，用户认证令牌",
-  },
-  {
-    name: "Content-Type",
-    type: "string",
-    required: true,
-    description: "application/json",
-  },
-];
-
-const updateDeviceRequest = `{
-  "alias": "客厅音箱",
-  "autoUpdate": 1,
-  "sort": 2
-}`;
-
-const updateDeviceResponse = `{
+const getDeviceDetailResponse = `// 已激活设备示例
+{
   "code": 0,
-  "message": "设备信息更新成功",
+  "reqid": "req_123456",
   "data": {
-    "id": "aa:bb:cc:dd:ee:ff",
-    "userId": "user123",
-    "macAddress": "aa:bb:cc:dd:ee:ff",
-    "lastConnectedAt": "2024-01-15T10:30:00Z",
-    "autoUpdate": 1,
+    "mac_address": "aa:bb:cc:dd:ee:ff",
+    "user_id": "1001",
+    "agent_id": "4057d21254664408a2f58200d7ba01e0",
+    "status": "activated",
     "board": "ESP32-S3",
-    "alias": "客厅音箱",
-    "agentId": "agent123",
-    "appVersion": "1.2.3",
-    "sort": 2,
-    "updater": "user123",
-    "updateDate": "2024-01-15T11:00:00Z",
-    "creator": "user123",
-    "createDate": "2024-01-10T08:00:00Z"
+    "app_version": "1.2.3",
+    "created_at": "2026-11-01 08:00:00",
+    "bind_time": "2026-11-02 09:30:00",
+    "last_connected": "2026-11-05 10:30:00",
+    "usage_limit": {
+      "period_unit": 1,
+      "seconds": 3600
+    }
   }
-}`;
+}
 
-const updateDeviceStatusCodes = [
-  { code: 0, description: "更新成功" },
-  //   { code: 400, description: '请求参数错误' },
-  //   { code: 401, description: '未授权，token无效或已过期' },
-  //   { code: 404, description: '设备不存在' },
-  //   { code: 500, description: '服务器内部错误' }
-];
-
-// 手动添加设备 API
-const manualAddDeviceBodyParams = [
-  {
-    name: "deviceCode",
-    type: "string",
-    required: true,
-    location: "body",
-    description: "设备激活码，设备配网后自动播报",
-  },
-];
-
-const manualAddDeviceHeaders = [
-  {
-    name: "Authorization",
-    type: "string",
-    required: true,
-    description: "Bearer token，用户认证令牌",
-  },
-  {
-    name: "Content-Type",
-    type: "string",
-    required: true,
-    description: "application/json",
-  },
-];
-
-const manualAddDeviceRequest = `{
-  "deviceCode": "DEVICE123456"
-}`;
-
-const manualAddDeviceResponse = `{
+// 待激活（预注册）设备示例
+{
   "code": 0,
-  "message": "设备添加成功",
+  "reqid": "req_123456",
   "data": {
-    "id": "aa:bb:cc:dd:ee:ff",
-    "userId": "user123",
-    "macAddress": "aa:bb:cc:dd:ee:ff",
-    "lastConnectedAt": null,
-    "autoUpdate": 1,
-    "board": "ESP32-S3",
-    "alias": "新设备",
-    "agentId": null,
-    "appVersion": "1.2.3",
-    "sort": 1,
-    "updater": "user123",
-    "updateDate": "2024-01-15T10:30:00Z",
-    "creator": "user123",
-    "createDate": "2024-01-15T10:30:00Z"
+    "mac_address": "00:1a:2b:3c:4d:5e",
+    "user_id": "1001",
+    "agent_id": "4057d21254664408a2f58200d7ba01e0",
+    "status": "unactivated",
+    "board": "",
+    "app_version": "",
+    "created_at": "2026-11-03 09:00:00",
+    "bind_time": "",
+    "last_connected": "",
+    "usage_limit": {
+      "period_unit": 0,
+      "seconds": 0
+    }
   }
 }`;
 
-const manualAddDeviceStatusCodes = [
-  { code: 0, description: "添加成功" },
-  //   { code: 400, description: '设备激活码无效或已使用' },
-  //   { code: 401, description: '未授权，token无效或已过期' },
-  //   { code: 409, description: '设备已存在' },
-  //   { code: 500, description: '服务器内部错误' }
+const getDeviceDetailStatusCodes = [
+  { code: 0, description: "成功获取设备详情" },
+  { code: 400, description: "MAC 地址格式不合法" },
+  { code: 401, description: "未授权，token 无效或已过期" },
+  { code: 404, description: "设备不存在或不属于当前账号" },
+  { code: 599, description: "服务端内部异常" },
 ];
-// 批量导入设备 API
+
+// 4. 批量预注册设备 API
 const preregisterDeviceBodyParams = [
   {
     name: "agent_id",
     type: "string",
     required: true,
-    location: "body",
-    description: "智能体ID，设备将关联到此智能体",
+    in: "body",
+    description: "目标智能体 ID，预注册设备将关联到此智能体",
   },
   {
     name: "mac_addresses",
-    type: "array",
+    type: "array<string>",
     required: true,
-    location: "body",
-    description: "MAC地址数组，要导入的设备MAC地址列表（标准冒号分隔格式，如 1a:2b:3c:4d:5e:6f）",
+    in: "body",
+    description: "MAC 地址数组（单次 1~1000 条，标准冒号分隔格式如 aa:bb:cc:dd:ee:ff，大小写不敏感）",
+  },
+  {
+    name: "usage_limit",
+    type: "object",
+    required: false,
+    in: "body",
+    description: "可选，设备级资源使用限时策略（默认不限）",
+    children: [
+      {
+        name: "period_unit",
+        type: "integer",
+        required: false,
+        description: "统计周期：0 不限、1 按日、2 按月、3 按年",
+      },
+      {
+        name: "seconds",
+        type: "integer",
+        required: false,
+        description: "周期内允许使用的最大时长（秒）；period_unit > 0 时必须为正整数且不超过该周期最大时长",
+      },
+    ],
   },
 ];
 
-const preregisterDeviceHeaders = [
-  {
-    name: "Authorization",
-    type: "string",
-    required: true,
-    description: "Bearer token，用户认证令牌",
-  },
-  {
-    name: "Content-Type",
-    type: "string",
-    required: true,
-    description: "application/json",
-  },
-];
+const preregisterDeviceRequest = `POST /v1/devices/preregister HTTP/1.1
+Host: xrobo.qiniu.com
+Authorization: Bearer <token>
+Content-Type: application/json
 
-const preregisterDeviceRequest = `{
+{
   "agent_id": "4057d21254664408a2f58200d7ba01e0",
   "mac_addresses": [
-    "F2:F1:A8:6A:C4:6B"
-  ]
+    "f2:f1:a8:6a:c4:6b"
+  ],
+  "usage_limit": {
+    "period_unit": 1,
+    "seconds": 3600
+  }
 }`;
 
-const preregisterDeviceSuccessResponse = `{
-  "success_count": 1,
-  "failed": []
-}` + `\n\n // 失败示例\n`
-+ `{
-  "success_count": 0,
-  "failed": [
-    {
-      "value": "F2:F1:A8:6A:C4:6B",
-      "reason": "已存在"
-    }
-  ]
-}`;
+const preregisterDeviceResponse = `// 全部成功示例
+{
+  "code": 0,
+  "reqid": "req_123456",
+  "data": {
+    "success_count": 1,
+    "failed": []
+  }
+}
 
-const preregisterDeviceFailedResponse = `{
-  "success_count": 0,
-  "failed": [
-    {
-      "value": "F2:F1:A8:6A:C4:6B",
-      "reason": "已存在"
-    }
-  ]
+// 部分失败示例
+{
+  "code": 0,
+  "reqid": "req_123456",
+  "data": {
+    "success_count": 0,
+    "failed": [
+      {
+        "value": "f2:f1:a8:6a:c4:6b",
+        "reason": "already registered"
+      }
+    ]
+  }
 }`;
 
 const preregisterDeviceStatusCodes = [
-  { code: 0, description: "批量导入完成（可能部分失败）" },
-  //   { code: 400, description: '请求参数错误' },
-  //   { code: 401, description: '未授权，token无效或已过期' },
-  //   { code: 404, description: '智能体不存在' },
-  //   { code: 500, description: '服务器内部错误' }
+  { code: 0, description: "批量预注册完成（具体条目结果见 data.failed）" },
+  { code: 400, description: "请求参数错误（MAC 格式非法、数量超过 1000、或 usage_limit 不合法）" },
+  { code: 401, description: "未授权，token 无效或已过期" },
+  { code: 404, description: "智能体不存在或不属于当前账号" },
+  { code: 599, description: "服务端内部异常" },
 ];
 
-// 查询预注册设备列表 API
-const listPreRegPathParams = [
+// 5. 激活码绑定设备 API
+const activateDeviceBodyParams = [
   {
     name: "agent_id",
     type: "string",
     required: true,
-    location: "path",
-    description: "智能体ID，用于指定要查询预注册设备的智能体",
-  },
-];
-
-const listPreRegQueryParams = [
-  {
-    name: "cursor",
-    type: "string",
-    required: false,
-    location: "query",
-    description: "游标（上一页最后一条记录的 id），为空表示从第一页开始",
+    in: "body",
+    description: "智能体 ID，设备将绑定到此智能体",
   },
   {
-    name: "limit",
-    type: "number",
-    required: false,
-    location: "query",
-    description: "每页条数，默认 100",
-  },
-];
-
-const listPreRegHeaders = [
-  {
-    name: "Authorization",
+    name: "activation_code",
     type: "string",
     required: true,
-    description: "Bearer token，用户认证令牌",
+    in: "body",
+    description: "设备配网后播报的 6 位激活码",
   },
 ];
 
-const listPreRegResponse = `{
+const activateDeviceRequest = `POST /v1/devices/activations HTTP/1.1
+Host: xrobo.qiniu.com
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "agent_id": "4057d21254664408a2f58200d7ba01e0",
+  "activation_code": "123456"
+}`;
+
+const activateDeviceResponse = `{
   "code": 0,
-  "msg": "success",
+  "reqid": "req_123456",
   "data": {
-    "devices": [
-      {
-        "id": "abc123def456",
-        "agent_id": "4f3a8c7e0b6f4b5c9d3d0b8a2a1f0c9d",
-        "mac_address": "00:1A:2B:3C:4D:5E",
-        "status": 0,
-        "created_at": "2026-04-03 10:00:00"
-      }
-    ],
-    "next_cursor": "下一页游标"
+    "mac_address": "aa:bb:cc:dd:ee:ff"
   }
 }`;
 
-const listPreRegStatusCodes = [
-  { code: 0, description: "成功获取预注册设备列表" },
-  { code: 401, description: "未授权，token无效或已过期" },
-  { code: 404, description: "智能体不存在" },
-  { code: 500, description: "服务器内部错误" },
+const activateDeviceStatusCodes = [
+  { code: 0, description: "绑定成功" },
+  { code: 400, description: "请求参数错误、激活码无效/已使用/过期，或设备型号不被允许" },
+  { code: 401, description: "未授权，token 无效或已过期" },
+  { code: 404, description: "智能体不存在或不属于当前账号" },
+  { code: 409, description: "设备已被激活绑定" },
+  { code: 599, description: "服务端内部异常" },
 ];
 
-// 通过 MAC 地址查询预注册设备 API
-const getPreRegByMacPathParams = [
+// 6. 解绑已激活设备 API
+const unbindDevicePathParams = [
   {
     name: "mac_address",
     type: "string",
     required: true,
-    location: "path",
-    description: "MAC 地址（格式：1a:2b:3c:4d:5e:6f）",
+    in: "path",
+    description: "要解绑的设备 MAC 地址，格式如 aa:bb:cc:dd:ee:ff（大小写不敏感）",
   },
 ];
 
-const getPreRegByMacHeaders = [
-  {
-    name: "Authorization",
-    type: "string",
-    required: true,
-    description: "Bearer token，用户认证令牌",
-  },
-];
+const unbindDeviceRequest = `POST /v1/devices/aa:bb:cc:dd:ee:ff/unbind HTTP/1.1
+Host: xrobo.qiniu.com
+Authorization: Bearer <token>`;
 
-const getPreRegByMacResponse = `{
+const unbindDeviceResponse = `{
   "code": 0,
-  "msg": "success",
-  "data": {
-    "id": "abc123def456",
-    "agent_id": "4f3a8c7e0b6f4b5c9d3d0b8a2a1f0c9d",
-    "mac_address": "00:1A:2B:3C:4D:5E",
-    "status": 0,
-    "created_at": "2026-04-03 10:00:00"
-  }
+  "reqid": "req_123456",
+  "data": {}
 }`;
 
-const getPreRegByMacStatusCodes = [
-  { code: 0, description: "成功获取预注册设备" },
-  { code: 400, description: "参数格式错误（如 MAC 地址格式不正确）" },
-  { code: 401, description: "未授权，token无效或已过期" },
-  { code: 404, description: "设备未找到" },
-  { code: 500, description: "服务器内部错误" },
+const unbindDeviceStatusCodes = [
+  { code: 0, description: "解绑成功" },
+  { code: 400, description: "MAC 地址格式不合法" },
+  { code: 401, description: "未授权，token 无效或已过期" },
+  { code: 404, description: "设备不存在或不属于当前账号" },
+  { code: 599, description: "服务端内部异常" },
 ];
 
-// 删除预注册设备 API
+// 7. 删除待激活预注册设备 API
 const deletePreRegPathParams = [
   {
     name: "mac_address",
     type: "string",
     required: true,
-    location: "path",
-    description: "MAC 地址（格式：1a:2b:3c:4d:5e:6f）",
+    in: "path",
+    description: "待删除的预注册设备 MAC 地址，格式如 aa:bb:cc:dd:ee:ff（大小写不敏感）",
   },
 ];
 
-const deletePreRegHeaders = [
-  {
-    name: "Authorization",
-    type: "string",
-    required: true,
-    description: "Bearer token，用户认证令牌",
-  },
-];
+const deletePreRegRequest = `DELETE /v1/devices/aa:bb:cc:dd:ee:ff/preregister HTTP/1.1
+Host: xrobo.qiniu.com
+Authorization: Bearer <token>`;
 
 const deletePreRegResponse = `{
   "code": 0,
-  "msg": "success",
+  "reqid": "req_123456",
   "data": {}
 }`;
 
 const deletePreRegStatusCodes = [
   { code: 0, description: "删除成功" },
-  { code: 400, description: "参数格式错误（如 MAC 地址格式不正确）" },
-  { code: 401, description: "未授权，token无效或已过期" },
-  { code: 403, description: "无权限操作该设备" },
-  { code: 404, description: "设备未找到" },
-  { code: 500, description: "服务器内部错误" },
+  { code: 400, description: "MAC 地址格式不合法" },
+  { code: 401, description: "未授权，token 无效或已过期" },
+  { code: 404, description: "待激活预注册记录不存在或不属于当前账号" },
+  { code: 599, description: "服务端内部异常" },
 ];
 </script>
 
-## 1. 获取已绑定设备
+设备统一在 `/v1/devices` 下管理，以 `mac_address`（大小写不敏感，服务端统一规范化为小写冒号格式如 `aa:bb:cc:dd:ee:ff`）作为唯一资源标识。预注册后的设备状态为 `unactivated`（待激活），绑定激活后状态为 `activated`（已激活）。
+
+::: info 接口版本与旧路由迁移说明
+原 `/xiaozhi/device/*`、`DELETE /v1/devices/{mac_address}` 及 `/v1/pre-register/*` 接口已标记废弃（响应头包含 RFC 9745 `Deprecation` 标识）。过渡期内旧接口继续保持兼容，请尽快迁移至下方新版 `/v1/devices*` 接口。
+:::
+
+## 1. 获取设备列表
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
-  basePath="/xiaozhi"
-  endpoint="/device/bind/{agentId}"
+  basePath="/v1"
+  endpoint="/devices"
   method="get"
-  title="获取已绑定设备"
-  description="获取指定智能体下所有已绑定的设备列表，包含设备的详细信息如MAC地址、连接状态、版本信息等。"
-  :parameters="getDevicesPathParams"
-  :headers="getDevicesHeaders"
-  :responseExample="getDevicesResponse"
-  :statusCodes="getDevicesStatusCodes"
+  title="获取设备列表"
+  description="分页查询当前账号下的设备列表（合并已激活与待激活设备），支持按 agent_id、status 和完整 mac_address 筛选，排除系统体验设备。"
+  :parameters="listDevicesQueryParams"
+  :headers="authHeaders"
+  :requestExample="listDevicesRequest"
+  :responseExample="listDevicesResponse"
+  :statusCodes="listDevicesStatusCodes"
 />
 
-## 2. 解绑设备
+::: tip 分页与状态说明
+- `status=activated`：仅查询已激活设备（含无预注册记录的存量设备）。
+- `status=unactivated`：仅查询待激活的预注册记录（未使用）。
+- 省略 `status`：先返回已激活设备，再返回待激活设备；跨页翻页直接透传上一页返回的 `next_cursor`，末页 `next_cursor` 为空字符串 `""`。
+- 如需切换设备绑定的智能体，请参见 [智能体 API - 切换设备关联智能体](./agent.md#切换设备关联智能体)。
+:::
+
+## 2. 获取设备数量
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
-  basePath="/xiaozhi"
-  endpoint="/device/unbind"
+  basePath="/v1"
+  endpoint="/devices/counts"
+  method="get"
+  title="获取设备数量"
+  description="按当前账号或单个智能体统计已激活与待激活设备数量。"
+  :parameters="getDeviceCountsQueryParams"
+  :headers="authHeaders"
+  :requestExample="getDeviceCountsRequest"
+  :responseExample="getDeviceCountsResponse"
+  :statusCodes="getDeviceCountsStatusCodes"
+/>
+
+- `activated_count` 统计正式绑定的设备（包含在线和离线设备），排除系统创建的体验设备。
+- `unactivated_count` 统计未使用的预注册记录，与 `GET /v1/devices?status=unactivated` 口径一致。
+- 没有对应记录时返回 `0`。
+
+## 3. 按 MAC 查询设备详情
+
+<ApiEndpoint
+  host="https://xrobo.qiniu.com"
+  basePath="/v1"
+  endpoint="/devices/{mac_address}"
+  method="get"
+  title="按 MAC 查询设备详情"
+  description="根据 MAC 地址查询设备详情，统一支持已激活（activated）和待激活（unactivated）设备，并返回设备级限时策略。"
+  :parameters="getDeviceDetailPathParams"
+  :headers="authHeaders"
+  :requestExample="getDeviceDetailRequest"
+  :responseExample="getDeviceDetailResponse"
+  :statusCodes="getDeviceDetailStatusCodes"
+/>
+
+- `created_at` 优先取预注册时间；无预注册记录的已激活设备回退为 `bind_time`。
+- 未配置设备级限额时，`usage_limit` 返回 `{"period_unit": 0, "seconds": 0}`；设备激活后已配置的 `usage_limit` 仍继续生效。
+- 时间字段无值时统一返回空字符串 `""`。
+
+## 4. 批量预注册设备
+
+<ApiEndpoint
+  host="https://xrobo.qiniu.com"
+  basePath="/v1"
+  endpoint="/devices/preregister"
   method="post"
-  title="解绑设备"
-  description="解除设备与用户账户的绑定关系。解绑后设备将无法接收智能体指令。"
-  :parameters="unbindDeviceBodyParams"
-  :headers="unbindDeviceHeaders"
+  title="批量预注册设备"
+  description="按 MAC 地址批量预注册设备到指定智能体，单次最多支持 1000 条，支持同时配置设备级限时策略。"
+  :parameters="preregisterDeviceBodyParams"
+  :headers="jsonHeaders"
+  :requestExample="preregisterDeviceRequest"
+  :responseExample="preregisterDeviceResponse"
+  :statusCodes="preregisterDeviceStatusCodes"
+/>
+
+## 5. 激活码绑定设备
+
+<ApiEndpoint
+  host="https://xrobo.qiniu.com"
+  basePath="/v1"
+  endpoint="/devices/activations"
+  method="post"
+  title="激活码绑定设备"
+  description="使用设备配网后播报的 6 位激活码，将设备激活并绑定到指定智能体。"
+  :parameters="activateDeviceBodyParams"
+  :headers="jsonHeaders"
+  :requestExample="activateDeviceRequest"
+  :responseExample="activateDeviceResponse"
+  :statusCodes="activateDeviceStatusCodes"
+/>
+
+## 6. 解绑已激活设备
+
+<ApiEndpoint
+  host="https://xrobo.qiniu.com"
+  basePath="/v1"
+  endpoint="/devices/{mac_address}/unbind"
+  method="post"
+  title="解绑已激活设备"
+  description="解除已激活设备与当前账号的绑定关系（无请求体）。若存在对应预注册记录，将同步重置为待激活状态。"
+  :parameters="unbindDevicePathParams"
+  :headers="authHeaders"
   :requestExample="unbindDeviceRequest"
   :responseExample="unbindDeviceResponse"
   :statusCodes="unbindDeviceStatusCodes"
 />
 
-## 3. 绑定设备
+## 7. 删除待激活预注册设备
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
-  basePath="/xiaozhi"
-  endpoint="/device/bind/{agentId}/{deviceCode}"
-  method="post"
-  title="绑定设备"
-  description="使用设备激活码将设备绑定到指定的智能体。绑定成功后设备可以接收该智能体的指令。"
-  :parameters="bindDevicePathParams"
-  :headers="bindDeviceHeaders"
-  :responseExample="bindDeviceResponse"
-  :statusCodes="bindDeviceStatusCodes"
-/>
-
-<!-- ## 4. 更新设备信息
-
-<ApiEndpoint
-  host="https://xrobo.qiniu.com"
-  basePath="/xiaozhi"
-  endpoint="/device/update/{id}"
-  method="put"
-  title="更新设备信息"
-  description="更新设备的配置信息，如设备别名、自动更新开关、排序等。支持部分更新。"
-  :parameters="[...updateDevicePathParams, ...updateDeviceBodyParams]"
-  :headers="updateDeviceHeaders"
-  :requestExample="updateDeviceRequest"
-  :responseExample="updateDeviceResponse"
-  :statusCodes="updateDeviceStatusCodes"
-/> -->
-
-<!-- ## 5. 手动添加设备
-
-<ApiEndpoint
-  host="https://xrobo.qiniu.com"
-  basePath="/xiaozhi"
-  endpoint="/device/manual-add"
-  method="post"
-  title="手动添加设备"
-  description="通过设备激活码手动添加设备到用户账户。与绑定设备不同，此接口不需要指定智能体。"
-  :parameters="manualAddDeviceBodyParams"
-  :headers="manualAddDeviceHeaders"
-  :requestExample="manualAddDeviceRequest"
-  :responseExample="manualAddDeviceResponse"
-  :statusCodes="manualAddDeviceStatusCodes"
-/> -->
-
-## 4. 批量导入设备（通过MAC地址绑定）
-
-<ApiEndpoint
-  host="https://xrobo.qiniu.com"
-  basePath="/xiaozhi"
-  endpoint="/device/preregister"
-  method="post"
-  title="批量导入设备（通过MAC地址绑定）"
-  description="通过MAC地址批量导入设备到指定智能体。支持同时导入多个设备，返回成功和失败的统计信息。"
-  :parameters="preregisterDeviceBodyParams"
-  :headers="preregisterDeviceHeaders"
-  :requestExample="preregisterDeviceRequest"
-  :responseExample="preregisterDeviceSuccessResponse"
-  :statusCodes="preregisterDeviceStatusCodes"
-/>
-
-## 5. 查询预注册设备列表
-
-<ApiEndpoint
-  host="https://xrobo.qiniu.com"
-  basePath="/v1/pre-register"
-  endpoint="/agents/{agent_id}/devices"
-  method="get"
-  title="查询预注册设备列表"
-  description="获取指定智能体下所有预注册设备的列表，支持分页查询。"
-  :parameters="[...listPreRegPathParams, ...listPreRegQueryParams]"
-  :headers="listPreRegHeaders"
-  :responseExample="listPreRegResponse"
-  :statusCodes="listPreRegStatusCodes"
-/>
-
-## 6. 通过 MAC 地址查询预注册设备
-
-<ApiEndpoint
-  host="https://xrobo.qiniu.com"
-  basePath="/v1/pre-register"
-  endpoint="/devices/mac-address/{mac_address}"
-  method="get"
-  title="通过 MAC 地址查询预注册设备"
-  description="根据 MAC 地址查询预注册设备的详细信息。"
-  :parameters="getPreRegByMacPathParams"
-  :headers="getPreRegByMacHeaders"
-  :responseExample="getPreRegByMacResponse"
-  :statusCodes="getPreRegByMacStatusCodes"
-/>
-
-## 7. 删除预注册设备
-
-<ApiEndpoint
-  host="https://xrobo.qiniu.com"
-  basePath="/v1/pre-register"
-  endpoint="/devices/mac-address/{mac_address}"
+  basePath="/v1"
+  endpoint="/devices/{mac_address}/preregister"
   method="delete"
-  title="删除预注册设备"
-  description="根据 MAC 地址删除预注册设备。"
+  title="删除待激活预注册设备"
+  description="根据 MAC 地址删除未激活（status = unactivated）的预注册设备记录。"
   :parameters="deletePreRegPathParams"
-  :headers="deletePreRegHeaders"
+  :headers="authHeaders"
+  :requestExample="deletePreRegRequest"
   :responseExample="deletePreRegResponse"
   :statusCodes="deletePreRegStatusCodes"
 />
 
-## 设备实体结构
+## 响应字段说明
 
-设备对象包含以下字段：
+### 设备列表项（`data.devices[]`）
 
-- **id**: 设备唯一标识符（通常是MAC地址）
-- **userId**: 关联用户ID
-- **macAddress**: 设备MAC地址
-- **lastConnectedAt**: 最后连接时间（ISO 8601格式）
-- **autoUpdate**: 自动更新开关（0关闭/1开启）
-- **board**: 设备硬件型号
-- **alias**: 设备别名
-- **agentId**: 绑定的智能体ID
-- **appVersion**: 固件版本号
-- **sort**: 排序值
-- **updater**: 更新者ID
-- **updateDate**: 更新时间（ISO 8601格式）
-- **creator**: 创建者ID
-- **createDate**: 创建时间（ISO 8601格式）
+- **`id`**：记录唯一标识（已激活设备为设备 ID，待激活设备为预注册记录 ID）
+- **`mac_address`**：设备 MAC 地址（小写冒号格式）
+- **`agent_id`**：关联的智能体 ID
+- **`status`**：设备状态，`activated`（已激活）或 `unactivated`（待激活）
+- **`last_connected_at`**：最近连接时间（`YYYY-MM-DD HH:mm:ss`，未连接或待激活为空字符串）
+- **`auto_update`**：自动更新开关（`0` 关闭、`1` 开启；待激活设备固定为 `0`）
+- **`board`**：设备硬件型号
+- **`alias`**：设备别名
+- **`app_version`**：固件版本号
+- **`debug_websocket_url`**：调试 WebSocket 地址
+- **`created_at`**：创建时间（已激活为绑定时间，待激活为预注册时间）
+
+### 设备详情（`GET /v1/devices/{mac_address}` 的 `data`）
+
+- **`mac_address`**：设备 MAC 地址
+- **`user_id`**：所属用户 ID（字符串，避免前端大整数精度丢失）
+- **`agent_id`**：关联的智能体 ID
+- **`status`**：`activated` 或 `unactivated`
+- **`board`**：设备硬件型号（待激活为空字符串）
+- **`app_version`**：固件版本号（待激活为空字符串）
+- **`created_at`**：预注册时间（无预注册记录的已激活设备回退为 `bind_time`）
+- **`bind_time`**：激活绑定时间（待激活为空字符串）
+- **`last_connected`**：最近连接时间（未连接或待激活为空字符串）
+- **`usage_limit`**：设备级使用限时对象，`period_unit`（`0` 不限、`1` 按日、`2` 按月、`3` 按年）与 `seconds`（周期内限额秒数）
 
 ## 认证说明
 
-所有设备管理API都需要在请求头中包含有效的Bearer token：
+所有设备管理 API 均需要在请求头中携带有效的 Bearer Token 或 API-KEY：
 
 ```text
 Authorization: Bearer {token}

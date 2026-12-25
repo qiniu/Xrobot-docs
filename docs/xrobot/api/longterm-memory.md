@@ -390,13 +390,17 @@ Authorization: Bearer <token>
 
 ## 三、记忆值管理
 
+::: tip 旧路径迁移说明
+原路径中的 `attention_values` 已规范化为 `attention-values`，旧路径过渡期内保留兼容并携带 `Deprecation` 响应头，请尽快迁移至新路径。
+:::
+
 ### 3.1 设置单个记忆值
 
 为特定用户在某个记忆变量上设置值。POST 接口为 upsert 操作，根据记忆变量的单值/多值模式有不同的行为。
 
 #### 接口信息
 
-**请求方式：** `POST /v1/memories/{memory_id}/identifiers/{identify_id}/attention_values/{attention_id}`
+**请求方式：** `POST /v1/memories/{memory_id}/identifiers/{identify_id}/attention-values/{attention_id}`
 
 #### 参数说明
 
@@ -410,7 +414,7 @@ Authorization: Bearer <token>
 #### 请求示例
 
 ```http
-POST /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention_values/att_29f49752b7b3467b
+POST /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention-values/att_29f49752b7b3467b
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
@@ -452,7 +456,7 @@ Authorization: Bearer <token>
 
 #### 接口信息
 
-**请求方式：** `PUT /v1/memories/{memory_id}/identifiers/{identify_id}/attention_values/{attention_id}`
+**请求方式：** `PUT /v1/memories/{memory_id}/identifiers/{identify_id}/attention-values/{attention_id}`
 
 #### 参数说明
 
@@ -466,7 +470,7 @@ Authorization: Bearer <token>
 #### 请求示例
 
 ```http
-PUT /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention_values/att_29f49752b7b3467b
+PUT /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention-values/att_29f49752b7b3467b
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
@@ -508,19 +512,19 @@ Authorization: Bearer <token>
 
 #### 接口信息
 
-**请求方式：** `GET /v1/memories/{memory_id}/identifiers/{identify_id}/attention_values`
+**请求方式：** `GET /v1/memories/{memory_id}/identifiers/{identify_id}/attention-values`
 
 #### 参数说明
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `memoryId` | string | 是 | 记忆容器ID |
+| `memory_id` | string | 是 | 记忆容器 ID |
 | `identify_id` | string | 是 | 终端用户身份标识 |
 
 #### 请求示例
 
 ```http
-GET /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention_values
+GET /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention-values
 Authorization: Bearer <token>
 ```
 
@@ -805,16 +809,16 @@ Authorization: Bearer <token>
 
 #### 接口信息
 
-**请求方式：** `PUT /xiaozhi/agent/{id}`
+**请求方式：** `PUT /v1/agents/{id}`
 
 #### 参数说明
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | string | 是 | 智能体的唯一标识符 |
-| `memModelId` | string | 否 | 记忆模型ID |
+| `mem_model_id` | string | 否 | 记忆模型 ID |
 
-**memModelId 可选值：**
+**`mem_model_id` 可选值：**
 
 | 值 | 说明 |
 |------|------|
@@ -826,14 +830,14 @@ Authorization: Bearer <token>
 **启用长期记忆：**
 
 ```http
-PUT /xiaozhi/agent/AGT_1750667902769
+PUT /v1/agents/AGT_1750667902769
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
 
 ```json
 {
-    "memModelId": "Memory_long_term_memory"
+    "mem_model_id": "Memory_long_term_memory"
 }
 ```
 
@@ -841,7 +845,7 @@ Authorization: Bearer <token>
 
 ```json
 {
-    "memModelId": "Memory_nomem"
+    "mem_model_id": "Memory_nomem"
 }
 ```
 
@@ -850,8 +854,8 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
-    "data": null
+    "reqid": "req_123456",
+    "data": {}
 }
 ```
 

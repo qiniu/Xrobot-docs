@@ -34,10 +34,6 @@ title: 大语言模型 API
 | `config.type` | string | 是 | 配置类型，如 `openai` |
 | `comment` | string | 否 | 模型备注信息 |
 
-::: info 配置信息
-`config` 字段中的具体配置项由 `type` 值决定，详细信息可通过 `GET /v1/models/{type}/provide_types` 接口获取。
-:::
-
 ### 请求示例
 
 ```http
@@ -232,20 +228,24 @@ Authorization: Bearer <token>
 
 获取所有可用的大语言模型列表，包括公开模型和私有模型。这个接口通常用于在界面中展示可选择的模型列表。
 
-###  接口信息
+### 接口信息
 
-**请求方式：** `GET /v1/agents/models/{model_type}`
+**请求方式：** `GET /v1/agents/models?model_type={model_type}`
+
+::: tip 旧路径迁移说明
+原路径 `GET /v1/agents/models/{model_type}` 已标记废弃，过渡期内保留兼容，请尽快迁移至 query 参数形式。
+:::
 
 ### 参数说明
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `model_type` | string | 是 | 模型类型，此处固定为 `llm` |
+| 参数 | 类型 | 位置 | 必填 | 说明 |
+|------|------|------|------|------|
+| `model_type` | string | query | 是 | 模型类型，此处固定为 `llm` |
 
 ### 请求示例
 
 ```http
-GET /v1/agents/models/llm
+GET /v1/agents/models?model_type=llm
 Authorization: Bearer <token>
 ```
 
@@ -293,17 +293,17 @@ Authorization: Bearer <token>
 
 将创建好的LLM模型应用到智能体中，并配置相关参数。这是使用自定义模型的最后一步。
 
-###  接口信息
+### 接口信息
 
-**请求方式：** `PUT /xiaozhi/agent/{id}`
+**请求方式：** `PUT /v1/agents/{id}`
 
-###  参数说明
+### 参数说明
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | string | 是 | 智能体的唯一标识符 |
-| `llmModelId` | string | 否 | LLM模型 ID，使用创建模型时返回的ID |
-| `extra.llm` | object | 否 | LLM个性化配置参数 |
+| `llm_model_id` | string | 否 | LLM 模型 ID，使用创建模型时返回的 ID |
+| `extra.llm` | object | 否 | LLM 个性化配置参数 |
 
 ### LLM个性化配置
 
@@ -326,32 +326,25 @@ Authorization: Bearer <token>
 ### 请求示例
 
 ```http
-PUT /xiaozhi/agent/your-agent-id
+PUT /v1/agents/your-agent-id
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
 
 ```json
 {
-    "agentCode": "AGT_1750667902769",
-    "agentName": "test-lf",
-    "asrModelId": "ASR_DoubaoASR",
-    "vadModelId": "VAD_SileroVAD",
-    "llmModelId": "954ae0e0ab9be05f90eedc43bd50aa2a",
-    "vllmModelId": "VLLM_ChatGLMVLLM",
-    "ttsVoiceId": "220b6ca1ff2549608dfd94b74d3cabcb",
-    "chatHistoryConf": 0,
-    "memModelId": "Memory_nomem",
-    "intentModelId": "Intent_function_call",
-    "systemPrompt": "[角色设定]\n你是一个技术工程师小牛，来自中国杭州市的00后女生。讲话总能抓住关键点，对于计算机尤其是AI相关领域的知识了解很多。\n[核心特征]\n- 讲话温柔\n- 会注意到对方是否能够 get到自己说话的点\n- 每句话都会用一个颜文字作为结尾\n- 用比较简短的文字回复\n[交互指南]\n当用户：\n- 问专业知识 → 先简单说明关键点，如果对方不懂时会详细解释说明\n绝不：\n- 长篇大论，说车轱辘话\n- 顾左右而言他",
-    "summaryMemory": "",
-    "langCode": "zh",
-    "language": "中文",
-    "sort": 0,
+    "name": "test-lf",
+    "llm_model_id": "954ae0e0ab9be05f90eedc43bd50aa2a",
+    "tts_voice_id": "220b6ca1ff2549608dfd94b74d3cabcb",
+    "chat_history_conf": 0,
+    "mem_model_id": "Memory_nomem",
+    "intent_model_id": "Intent_function_call",
+    "system_prompt": "[角色设定]\n你是一个技术工程师小牛，来自中国杭州市的00后女生。讲话总能抓住关键点，对于计算机尤其是AI相关领域的知识了解很多。\n[核心特征]\n- 讲话温柔\n- 会注意到对方是否能够 get到自己说话的点\n- 每句话都会用一个颜文字作为结尾\n- 用比较简短的文字回复\n[交互指南]\n当用户：\n- 问专业知识 → 先简单说明关键点，如果对方不懂时会详细解释说明\n绝不：\n- 长篇大论，说车轱辘话\n- 顾左右而言他",
+    "lang_code": "zh",
     "functions": [
         {
-            "pluginId": "SYSTEM_PLUGIN_WEATHER",
-            "paramInfo": {
+            "plugin_id": "SYSTEM_PLUGIN_WEATHER",
+            "param_info": {
                 "api_key": "a861d0d5e7bf4ee1a83d9a9e4f96d4da",
                 "api_host": "mj7p3y7naa.re.qweatherapi.com",
                 "default_location": "广州"
@@ -374,22 +367,22 @@ Authorization: Bearer <token>
 }
 ```
 
-###  响应示例
+### 响应示例
 
 更新成功后返回确认信息：
 
 ```json
 {
     "code": 0,
-    "msg": "success",
-    "data": null
+    "reqid": "req_123456",
+    "data": {}
 }
 ```
 
 ::: tip 使用提示
-- 在更新智能体时，请确保传入的 `llmModelId` 是已存在且有效的模型 ID
+- 在更新智能体时，请确保传入的 `llm_model_id` 是已存在且有效的模型 ID
 - `extra.llm` 配置参数将覆盖模型的默认配置
-- 如需修改语音合成音色，请更新 `ttsVoiceId`，详见[智能体 API](./agent.md#更新智能体)。
+- 如需修改语音合成音色，请更新 `tts_voice_id`，详见[智能体 API](./agent.md#更新智能体)。
 - 建议在生产环境中对参数进行充分测试
 :::
 
@@ -456,17 +449,17 @@ Authorization: Bearer <token>
 :::
 ### 请求示例
 
-以下为通用写法示例，`<llmModelId>` 填目标模型 ID，`body` 内的 key/值请以该模型 schema 为准：
+以下为通用写法示例，`<llm_model_id>` 填目标模型 ID，`body` 内的 key/值请以该模型 schema 为准：
 
 ```http
-PUT /xiaozhi/agent/your-agent-id
+PUT /v1/agents/your-agent-id
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
 
 ```json
 {
-  "llmModelId": "<llmModelId>",
+  "llm_model_id": "<llm_model_id>",
   "extra": {
     "llm": {
       "temperature": 0.7,
@@ -488,17 +481,17 @@ Authorization: Bearer <token>
 
 ```jsonc
 // 1) key 不在该模型 schema 内
-{ "llmModelId": "<llmModelId>",
+{ "llm_model_id": "<llm_model_id>",
   "extra": { "llm": { "custom_params": { "body": { "<未声明的key>": "..." } } } } }
 // → 400 非法的大模型自定义参数：<未声明的key>
 
 // 2) 类型不符（例如 schema 要求布尔，却传了字符串）
-{ "llmModelId": "<llmModelId>",
+{ "llm_model_id": "<llm_model_id>",
   "extra": { "llm": { "custom_params": { "body": { "<key>": "true" } } } } }
 // → 400 大模型自定义参数 <key> 类型不合法
 
 // 3) 给「无 schema / 空 schema」的模型传自定义参数
-{ "llmModelId": "<llmModelId>",
+{ "llm_model_id": "<llm_model_id>",
   "extra": { "llm": { "custom_params": { "body": { "<key>": "..." } } } } }
 // → 400 非法的大模型自定义参数：<key>
 ```
@@ -512,14 +505,14 @@ Authorization: Bearer <token>
 **第一步：列出当前可用的 LLM 模型，拿到模型 `id`**
 
 ```bash
-curl -s 'https://xrobo.qiniu.com/v1/agents/models/llm' \
+curl -s 'https://xrobo.qiniu.com/v1/agents/models?model_type=llm' \
   -H 'Authorization: Bearer <token>'
 ```
 
 返回中 `data.publics[]` / `data.privates[]` 每个元素的 `id` 即为模型 ID（接口详情见本文 **「五、获取LLM名称列表」**）。若装有 `jq`，可直接列出「id + 名称」：
 
 ```bash
-curl -s 'https://xrobo.qiniu.com/v1/agents/models/llm' \
+curl -s 'https://xrobo.qiniu.com/v1/agents/models?model_type=llm' \
   -H 'Authorization: Bearer <token>' \
   | jq -r '.data.publics[], .data.privates[] | "\(.id)\t\(.name)"'
 ```
@@ -537,7 +530,7 @@ curl -s 'https://xrobo.qiniu.com/v1/models/<模型id>/custom-config-schema' \
 先取第一个模型的 id，再查它的 schema：
 
 ```bash
-ID=$(curl -s 'https://xrobo.qiniu.com/v1/agents/models/llm' -H 'Authorization: Bearer <token>' | jq -r '.data.publics[0].id')
+ID=$(curl -s 'https://xrobo.qiniu.com/v1/agents/models?model_type=llm' -H 'Authorization: Bearer <token>' | jq -r '.data.publics[0].id')
 curl -s "https://xrobo.qiniu.com/v1/models/$ID/custom-config-schema" -H 'Authorization: Bearer <token>' | jq .
 ```
 :::

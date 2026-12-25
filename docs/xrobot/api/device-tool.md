@@ -29,7 +29,7 @@ const deviceToolIdPathParams = [
     name: 'id',
     type: 'string',
     required: true,
-    location: 'path',
+    in: 'path',
     description: '设备工具描述配置ID，由查询、新增或更新接口返回',
     example: '9f4b1d7c2e8a4f5b9c0d1e2f3a4b5c6d'
   }
@@ -40,7 +40,7 @@ const deviceToolBodyParams = [
     name: 'name',
     type: 'string',
     required: true,
-    location: 'body',
+    in: 'body',
     description: '设备工具名称',
     example: 'self.audio_speaker.set_volume'
   },
@@ -48,7 +48,7 @@ const deviceToolBodyParams = [
     name: 'desc',
     type: 'string',
     required: false,
-    location: 'body',
+    in: 'body',
     description: '自定义工具描述，最长200个字符。与 pre_prompt_texts 至少提供一项，也可以同时提供',
     example: '设置音量。'
   },
@@ -56,7 +56,7 @@ const deviceToolBodyParams = [
     name: 'pre_prompt_texts',
     type: 'object',
     required: false,
-    location: 'body',
+    in: 'body',
     description: '按语言代码映射前置提示词数组。与 desc 至少提供一项；每种语言最多10条，单条最长200个字符',
     example: '{ "zh-CN": ["请使用简洁的中文回答。"] }'
   }
@@ -155,7 +155,7 @@ const deleteDeviceToolStatusCodes = [
 `pre_prompt_texts` 是语言代码到提示词数组的映射。语言代码必须与系统语言表中的代码完全匹配；每种语言最多10条提示词，普通用户的描述和单条提示词最长200个字符。
 
 ::: tip 使用说明
-不同设备支持的工具可能不同，请填写设备实际上报的工具名称。
+不同设备支持的工具可能不同，请填写设备实际上报的工具名称。原 `/v1/device/tools*` 路径已标记废弃，过渡期内保留兼容，请尽快迁移至 `/v1/device-tools*`。
 :::
 
 ## 1. 查询设备工具描述
@@ -163,7 +163,7 @@ const deleteDeviceToolStatusCodes = [
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
   basePath="/v1"
-  endpoint="/device/tools"
+  endpoint="/device-tools"
   method="get"
   title="查询设备工具描述"
   description="获取当前用户已配置的设备工具描述列表。"
@@ -177,7 +177,7 @@ const deleteDeviceToolStatusCodes = [
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
   basePath="/v1"
-  endpoint="/device/tools"
+  endpoint="/device-tools"
   method="post"
   title="新增设备工具描述"
   :parameters="deviceToolBodyParams"
@@ -192,7 +192,7 @@ const deleteDeviceToolStatusCodes = [
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
   basePath="/v1"
-  endpoint="/device/tools/{id}"
+  endpoint="/device-tools/{id}"
   method="put"
   title="更新设备工具描述"
   :parameters="[...deviceToolIdPathParams, ...deviceToolBodyParams]"
@@ -207,7 +207,7 @@ const deleteDeviceToolStatusCodes = [
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
   basePath="/v1"
-  endpoint="/device/tools/{id}"
+  endpoint="/device-tools/{id}"
   method="delete"
   title="删除设备工具描述"
   :parameters="deviceToolIdPathParams"
