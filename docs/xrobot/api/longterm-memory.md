@@ -390,8 +390,8 @@ Authorization: Bearer <token>
 
 ## 三、记忆值管理
 
-::: tip 旧路径迁移说明
-原路径中的 `attention_values` 已规范化为 `attention-values`，旧路径过渡期内保留兼容并携带 `Deprecation` 响应头，请尽快迁移至新路径。
+::: info 旧路径迁移说明
+原路径中的 `attention_values` 已规范化为 `attention-values`，旧路径计划于 **2027-03-31** 下线。过渡期内继续保持兼容（响应头携带 `Deprecation` 标识），请尽快迁移至新路径。
 :::
 
 ### 3.1 设置单个记忆值

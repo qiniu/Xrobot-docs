@@ -54,7 +54,7 @@ const chapter_root = Chapters.xrobot_api;
 - `599`：服务端内部异常
 
 ::: info 旧版接口迁移与废弃说明
-原 `/xiaozhi/agent/*`、`/xiaozhi/device/*`、`/v1/pre-register/*`、`/v1/device/tools*`、`GET /v1/agents/models/{model_type}` 及 `.../attention_values*` 等旧路径已标记废弃（响应头包含 RFC 9745 `Deprecation` 标识）。过渡期内旧路由继续保持兼容，请按各模块文档尽快迁移至新版 `/v1` 接口。
+原 `/xiaozhi/agent/*`、`/xiaozhi/device/*`、`/v1/pre-register/*`、`/v1/device/tools*`、`GET /v1/agents/models/{model_type}` 及 `.../attention_values*` 等旧路径已废弃，计划于 **2027-03-31** 下线。过渡期内旧路由继续保持兼容（响应头携带 `Deprecation` 标识），请按各模块文档尽快迁移至新版 `/v1` 接口。
 :::
 
 <ChapterContents :chapter=chapter_root />

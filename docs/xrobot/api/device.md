@@ -80,7 +80,6 @@ const listDevicesResponse = `{
         "board": "ESP32-S3",
         "alias": "客厅音箱",
         "app_version": "1.2.3",
-        "debug_websocket_url": "",
         "created_at": "2026-11-01 08:00:00"
       },
       {
@@ -93,7 +92,6 @@ const listDevicesResponse = `{
         "board": "",
         "alias": "",
         "app_version": "",
-        "debug_websocket_url": "",
         "created_at": "2026-11-03 09:00:00"
       }
     ],
@@ -401,7 +399,7 @@ const deletePreRegStatusCodes = [
 设备统一在 `/v1/devices` 下管理，以 `mac_address`（大小写不敏感，服务端统一规范化为小写冒号格式如 `aa:bb:cc:dd:ee:ff`）作为唯一资源标识。预注册后的设备状态为 `unactivated`（待激活），绑定激活后状态为 `activated`（已激活）。
 
 ::: info 接口版本与旧路由迁移说明
-原 `/xiaozhi/device/*`、`DELETE /v1/devices/{mac_address}` 及 `/v1/pre-register/*` 接口已标记废弃（响应头包含 RFC 9745 `Deprecation` 标识）。过渡期内旧接口继续保持兼容，请尽快迁移至下方新版 `/v1/devices*` 接口。
+原 `/xiaozhi/device/*`、`DELETE /v1/devices/{mac_address}` 及 `/v1/pre-register/*` 接口已废弃，计划于 **2027-03-31** 下线。过渡期内旧接口继续保持兼容（响应头携带 `Deprecation` 标识），请尽快迁移至下方新版 `/v1/devices*` 接口。
 :::
 
 ## 1. 获取设备列表
@@ -424,7 +422,7 @@ const deletePreRegStatusCodes = [
 - `status=activated`：仅查询已激活设备（含无预注册记录的存量设备）。
 - `status=unactivated`：仅查询待激活的预注册记录（未使用）。
 - 省略 `status`：先返回已激活设备，再返回待激活设备；跨页翻页直接透传上一页返回的 `next_cursor`，末页 `next_cursor` 为空字符串 `""`。
-- 如需切换设备绑定的智能体，请参见 [智能体 API - 切换设备关联智能体](./agent.md#切换设备关联智能体)。
+- 如需切换设备绑定的智能体，请参见 [智能体 API - 切换设备关联智能体](./agent.md#_6-切换设备关联智能体)。
 :::
 
 ## 2. 获取设备数量
@@ -544,7 +542,6 @@ const deletePreRegStatusCodes = [
 - **`board`**：设备硬件型号
 - **`alias`**：设备别名
 - **`app_version`**：固件版本号
-- **`debug_websocket_url`**：调试 WebSocket 地址
 - **`created_at`**：创建时间（已激活为绑定时间，待激活为预注册时间）
 
 ### 设备详情（`GET /v1/devices/{mac_address}` 的 `data`）

@@ -27,7 +27,7 @@ const getAgentListParameters = [
     in: 'query',
     type: 'string',
     required: false,
-    description: '分页游标（上页返回的 next_cursor，32 位小写 hex，格式：[a-f0-9]{32}）',
+    description: '分页游标，透传上一页返回的 next_cursor；首页省略或传空',
     example: '4f3a8c7e0b6f4b5c9d3d0b8a2a1f0c9d'
   },
   {
@@ -68,9 +68,9 @@ const getAgentListResponse = `{
 }`
 
 const getListStatusCodes = [
-  { code: 0, description: 'OK - 成功获取智能体列表' },
-  { code: 400, description: 'Bad Request - limit 越界或 cursor 格式非法' },
-  { code: 401, description: 'Unauthorized - 未登录或 token 无效' },
+  { code: 0, description: '成功获取智能体列表' },
+  { code: 400, description: '查询参数不合法（如 limit 越界或 cursor 无效）' },
+  { code: 401, description: '未授权，token 无效或已过期' },
   { code: 599, description: '服务端内部异常' }
 ]
 
@@ -121,8 +121,8 @@ const createAgentParameters = [
     in: 'body',
     type: 'string',
     required: false,
-    description: '大语言模型配置 ID，不传时使用默认模板。DeepSeek V4 Flash（推荐）：f3626c105383d71654a57f2bb8a973f3；其他可选模型通过 GET /v1/agents/models?model_type=llm 获取',
-    example: 'f3626c105383d71654a57f2bb8a973f3'
+    description: '大语言模型配置 ID，不传时使用默认模板。可通过 GET /v1/agents/models?model_type=llm 获取可选模型',
+    example: 'LLM_AliLLM'
   },
   {
     name: 'vllm_prompt',
@@ -174,7 +174,7 @@ Authorization: Bearer <token>
 {
   "name": "客服助手",
   "assistant_name": "助手阿伟",
-  "llm_model_id": "f3626c105383d71654a57f2bb8a973f3",
+  "llm_model_id": "LLM_AliLLM",
   "intent_model_id": "Intent_function_call"
 }`
 
@@ -187,10 +187,10 @@ const createAgentResponse = `{
 }`
 
 const createAgentStatusCodes = [
-  { code: 0, description: 'OK - 智能体创建成功，返回 data.id' },
-  { code: 400, description: 'Bad Request - 参数校验失败（如 name 为空/超长、lang_code 无效等）' },
-  { code: 401, description: 'Unauthorized - 未登录或 token 无效' },
-  { code: 403, description: 'Forbidden - 当前账号无权使用所选音色或资源' },
+  { code: 0, description: '智能体创建成功，返回 data.id' },
+  { code: 400, description: '参数校验失败（如 name 为空/超长、lang_code 无效等）' },
+  { code: 401, description: '未授权，token 无效或已过期' },
+  { code: 403, description: '无权使用所选音色或资源' },
   { code: 599, description: '服务端内部异常' }
 ]
 
@@ -237,9 +237,9 @@ const getAgentDetailResponse = `{
 }`
 
 const getAgentDetailStatusCodes = [
-  { code: 0, description: 'OK - 成功获取智能体详情' },
-  { code: 401, description: 'Unauthorized - 未授权或 token 无效' },
-  { code: 404, description: 'Not Found - 智能体不存在或不属于当前账号' },
+  { code: 0, description: '成功获取智能体详情' },
+  { code: 401, description: '未授权，token 无效或已过期' },
+  { code: 404, description: '智能体不存在或不属于当前账号' },
   { code: 599, description: '服务端内部异常' }
 ]
 
@@ -571,14 +571,6 @@ Authorization: Bearer <token>
     {
       "plugin_id": "SYSTEM_PLUGIN_MUSIC",
       "param_info": {}
-    },
-    {
-      "plugin_id": "SYSTEM_PLUGIN_WEATHER",
-      "param_info": {
-        "api_key": "a861d0d5e7bf4ee1a83d9a9e4f96d4da",
-        "api_host": "mj7p3y7naa.re.qweatherapi.com",
-        "default_location": "广州"
-      }
     }
   ],
   "extra": {
@@ -620,11 +612,11 @@ const updateAgentResponse = `{
 }`
 
 const updateAgentStatusCodes = [
-  { code: 0, description: 'OK - 更新成功' },
-  { code: 400, description: 'Bad Request - 请求体或字段校验失败' },
-  { code: 401, description: 'Unauthorized - 未登录或 token 无效' },
-  { code: 403, description: 'Forbidden - 无权限更新该智能体或使用指定资源' },
-  { code: 404, description: 'Not Found - 智能体不存在' },
+  { code: 0, description: '更新成功' },
+  { code: 400, description: '请求体或字段校验失败' },
+  { code: 401, description: '未授权，token 无效或已过期' },
+  { code: 403, description: '无权更新该智能体或使用指定资源' },
+  { code: 404, description: '智能体不存在' },
   { code: 599, description: '服务端内部异常' }
 ]
 
@@ -651,16 +643,16 @@ const deleteAgentResponse = `{
 }`
 
 const deleteAgentStatusCodes = [
-  { code: 0, description: 'OK - 删除成功' },
-  { code: 401, description: 'Unauthorized - 未登录或 token 无效' },
-  { code: 403, description: 'Forbidden - 无权限删除该智能体' },
-  { code: 409, description: 'Conflict - 智能体下仍有已绑定设备或待激活预注册记录，请先解绑并清理预注册后再删除' },
+  { code: 0, description: '删除成功（目标智能体不存在时幂等返回 0）' },
+  { code: 401, description: '未授权，token 无效或已过期' },
+  { code: 403, description: '无权删除该智能体' },
+  { code: 409, description: '智能体下仍有已绑定设备或待激活预注册记录，请先解绑并清理预注册后再删除' },
   { code: 599, description: '服务端内部异常' }
 ]
 
 // 更新设备智能体 - 参数定义
 const updateDeviceAgentHeaders = [
-  { name: 'Authorization', type: 'string', required: true, description: 'Bearer <用户登录 Token 或 API Key>' },
+  { name: 'Authorization', type: 'string', required: true, description: '用户认证令牌，格式为 Bearer <token>' },
   { name: 'Content-Type', type: 'string', required: true, description: 'application/json' }
 ]
 
@@ -670,7 +662,7 @@ const updateDeviceAgentParameters = [
     type: 'string',
     in: 'path',
     required: true,
-    description: '设备 MAC 地址，格式为 00:1A:2B:3C:4D:5E，大小写均可',
+    description: '设备 MAC 地址，格式如 00:1A:2B:3C:4D:5E（大小写不敏感）',
     example: 'AB:CA:A9:60:D8:48'
   },
   {
@@ -678,7 +670,7 @@ const updateDeviceAgentParameters = [
     type: 'string',
     in: 'path',
     required: true,
-    description: '目标智能体 ID（32 位小写 hex，必须归属当前认证用户）',
+    description: '目标智能体 ID（必须归属当前账号）',
     example: '03fe2c47ec8c47a28c7f382a47b4f838'
   },
   {
@@ -693,7 +685,7 @@ const updateDeviceAgentParameters = [
 
 const updateDeviceAgentRequest = `PUT /v1/devices/AB:CA:A9:60:D8:48/agent/03fe2c47ec8c47a28c7f382a47b4f838 HTTP/1.1
 Host: xrobo.qiniu.com
-Authorization: Bearer <用户登录 Token 或 API Key>
+Authorization: Bearer <token>
 Content-Type: application/json
 
 {
@@ -702,16 +694,17 @@ Content-Type: application/json
 
 const updateDeviceAgentResponse = `{
   "code": 0,
-  "reqid": "request-id",
+  "reqid": "req_123456",
   "data": {}
 }`
 
 const updateDeviceAgentStatusCodes = [
-  { code: 0, description: '成功' },
-  { code: 400, description: 'MAC 地址或智能体 ID 不合法；请求体缺失或 JSON 格式错误' },
-  { code: 401, description: '未携带认证凭证或认证凭证无效' },
+  { code: 0, description: '切换成功' },
+  { code: 400, description: 'MAC 地址或智能体 ID 不合法，或请求体缺失/非合法 JSON' },
+  { code: 401, description: '未授权，token 无效或已过期' },
   { code: 403, description: 'Token 已过期或无设备操作权限' },
   { code: 404, description: '已注册和预注册记录中均不存在该设备' },
+  { code: 10043, description: '目标智能体不存在或不属于当前账号' },
   { code: 599, description: '服务端内部异常' }
 ]
 </script>
@@ -727,12 +720,10 @@ Authorization: Bearer <token>
 获取 token 方式参见 [平台 API 概要](./index)。
 
 ::: info 接口版本与旧路由迁移说明
-原 `/xiaozhi/agent/*` 接口（含 `/xiaozhi/agent/list`、`/xiaozhi/agent/search`、`POST /xiaozhi/agent`、`GET/PUT/DELETE /xiaozhi/agent/{id}`）已标记废弃（响应头包含 RFC 9745 `Deprecation` 标识）。过渡期内旧接口继续保持兼容，请尽快迁移至下方新版 `/v1/agents*` 接口。
+原 `/xiaozhi/agent/*` 接口（含 `/xiaozhi/agent/list`、`/xiaozhi/agent/search`、`POST /xiaozhi/agent`、`GET/PUT/DELETE /xiaozhi/agent/{id}`）已废弃，计划于 **2027-03-31** 下线。过渡期内旧接口继续保持兼容（响应头携带 `Deprecation` 标识），请尽快迁移至下方新版 `/v1/agents*` 接口。
 :::
 
-## API 列表
-
-### 获取智能体列表
+## 1. 获取智能体列表
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
@@ -749,7 +740,7 @@ Authorization: Bearer <token>
 />
 
 ::: info 分页与查询说明
-- **分页规则**：`limit` 默认 `100`，允许范围 `1~1000`（越界返回 `400`，不支持全量读取）；`cursor` 为上一页返回的 `next_cursor`（32 位小写十六进制字符串），末页 `next_cursor` 为空字符串 `""`。
+- **分页规则**：`limit` 默认 `100`，允许范围 `1~1000`（越界返回 `400`，不支持全量读取）；`cursor` 透传上一页返回的 `next_cursor`，末页 `next_cursor` 为空字符串 `""`。
 - **按 ID 查询**：传入 `id={agent_id}` 精确匹配当前账号下的智能体，最多返回 1 条。
 - **按设备 MAC 查智能体**：请先调用 [按 MAC 查询设备详情](./device.md#_3-按-mac-查询设备详情)（`GET /v1/devices/{mac_address}`）获取 `agent_id`，再用 `GET /v1/agents?id={agent_id}` 查询对应智能体。
 - **设备数量统计**：设备数量已独立拆分至 [获取设备数量](./device.md#_2-获取设备数量)（`GET /v1/devices/counts`），不再随智能体列表返回。
@@ -793,7 +784,7 @@ GET /v1/agents?limit=20&cursor=invalid-cursor
 ```
 :::
 
-### 创建智能体
+## 2. 创建智能体
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
@@ -809,7 +800,7 @@ GET /v1/agents?limit=20&cursor=invalid-cursor
   :statusCodes="createAgentStatusCodes"
 />
 
-### 获取智能体详情
+## 3. 获取智能体详情
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
@@ -825,7 +816,7 @@ GET /v1/agents?limit=20&cursor=invalid-cursor
   :statusCodes="getAgentDetailStatusCodes"
 />
 
-### 更新智能体
+## 4. 更新智能体
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
@@ -841,8 +832,11 @@ GET /v1/agents?limit=20&cursor=invalid-cursor
   :statusCodes="updateAgentStatusCodes"
 />
 
-::: info
-更新智能体时，只需传递需要修改的字段。普通字段省略则保留原值；`dataset_ids` 和 `extra.disabled_builtin_tools` 使用完整列表替换语义，传空数组会清空列表。`extra.llm.custom_params` 提供非 `null` 值时整体替换，传 `null` 清空，省略则保留。`extra.voiceprint: {}` 会将 `chat_only_enabled` 设置为 `false`。`extra.goodbye` 目前只支持 `idle_timeout_seconds`，范围为 60~3600 秒。
+::: info 更新语义说明
+- **局部更新**：仅传需要修改的字段，省略则保留原值。
+- **列表字段**：`dataset_ids`、`extra.disabled_builtin_tools` 整体替换，传 `[]` 清空。
+- **自定义参数**：`extra.llm.custom_params` 传非 `null` 整体替换、传 `null` 清空、省略保留。
+- **其他约束**：`extra.voiceprint` 传 `{}` 会关闭 `chat_only_enabled`；`extra.goodbye.idle_timeout_seconds` 范围 `60~3600` 秒。
 :::
 
 ::: tip 选择音色
@@ -872,7 +866,7 @@ GET /v1/agents?limit=20&cursor=invalid-cursor
 `mem_model_id` 用于配置智能体的记忆模式。详细说明及系统行为请参见 [长期记忆 API](./longterm-memory.md)。
 :::
 
-### 删除智能体
+## 5. 删除智能体
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
@@ -892,13 +886,9 @@ GET /v1/agents?limit=20&cursor=invalid-cursor
 删除操作不可逆，请确认后再执行；删除前需先解绑关联设备并移除未激活预注册记录。
 :::
 
-### 切换设备关联智能体
+## 6. 切换设备关联智能体
 
-**Base URL：** `https://xrobo.qiniu.com/v1`
-
-将设备切换到目标智能体。对于已正式注册的设备，默认会把该设备的**全部聊天历史**迁移至目标智能体；可通过请求体禁止迁移。若设备尚未注册、但存在预注册记录，则仅更新预注册设备绑定的智能体，不涉及聊天记录迁移。
-
-响应 HTTP 状态码当前统一为 `200 OK`；请以响应体的 `code` 判断业务是否成功。`code = 0` 表示成功，非 `0` 表示失败。
+将设备切换到目标智能体。已激活设备默认迁移该设备的**全部聊天历史**至目标智能体，可通过请求体禁止迁移；待激活预注册设备仅更新关联的智能体，不涉及聊天记录迁移。
 
 <ApiEndpoint
   host="https://xrobo.qiniu.com"
@@ -918,7 +908,7 @@ GET /v1/agents?limit=20&cursor=invalid-cursor
 请求体**必须存在**，即使使用默认行为也必须传递 `{}`。请求体缺失或不是合法 JSON 时，接口返回业务错误 `code: 400`。
 :::
 
-#### 请求体
+### 请求体
 
 ```json
 {
@@ -933,25 +923,25 @@ GET /v1/agents?limit=20&cursor=invalid-cursor
 | `false` 或省略 | 切换设备绑定，并将该 MAC 下全部聊天记录迁移至目标智能体。 | 仅更新预注册设备绑定，不迁移聊天记录。 |
 | `true` | 仅切换设备绑定，原聊天记录保留在原智能体名下。 | 仅更新预注册设备绑定，不迁移聊天记录。 |
 
-#### 切换且迁移聊天历史（默认）
+### 切换且迁移聊天历史（默认）
 
 ```bash
 curl -X PUT 'https://xrobo.qiniu.com/v1/devices/AB:CA:A9:60:D8:48/agent/03fe2c47ec8c47a28c7f382a47b4f838' \
-  -H 'Authorization: Bearer <TOKEN>' \
+  -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
   -d '{}'
 ```
 
-#### 切换但保留原聊天历史归属
+### 切换但保留原聊天历史归属
 
 ```bash
 curl -X PUT 'https://xrobo.qiniu.com/v1/devices/AB:CA:A9:60:D8:48/agent/03fe2c47ec8c47a28c7f382a47b4f838' \
-  -H 'Authorization: Bearer <TOKEN>' \
+  -H 'Authorization: Bearer <token>' \
   -H 'Content-Type: application/json' \
   -d '{"disable_chat_history_migration":true}'
 ```
 
-#### 权限和行为说明
+### 权限和行为说明
 
 | 情况 | 行为 |
 |---|---|
@@ -961,7 +951,7 @@ curl -X PUT 'https://xrobo.qiniu.com/v1/devices/AB:CA:A9:60:D8:48/agent/03fe2c47
 | 预注册设备不属于当前用户 | 拒绝切换。 |
 | 已注册和预注册表中均找不到设备 | 返回设备不存在。 |
 
-#### 常见失败响应
+### 常见失败响应
 
 ```json
 {

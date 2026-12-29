@@ -232,8 +232,8 @@ Authorization: Bearer <token>
 
 **请求方式：** `GET /v1/agents/models?model_type={model_type}`
 
-::: tip 旧路径迁移说明
-原路径 `GET /v1/agents/models/{model_type}` 已标记废弃，过渡期内保留兼容，请尽快迁移至 query 参数形式。
+::: info 旧路径迁移说明
+原路径 `GET /v1/agents/models/{model_type}` 已废弃，计划于 **2027-03-31** 下线。过渡期内继续保持兼容（响应头携带 `Deprecation` 标识），请尽快迁移至 query 参数形式。
 :::
 
 ### 参数说明
@@ -345,8 +345,8 @@ Authorization: Bearer <token>
         {
             "plugin_id": "SYSTEM_PLUGIN_WEATHER",
             "param_info": {
-                "api_key": "a861d0d5e7bf4ee1a83d9a9e4f96d4da",
-                "api_host": "mj7p3y7naa.re.qweatherapi.com",
+                "api_key": "<your_api_key>",
+                "api_host": "<your_api_host>",
                 "default_location": "广州"
             }
         }
@@ -382,7 +382,7 @@ Authorization: Bearer <token>
 ::: tip 使用提示
 - 在更新智能体时，请确保传入的 `llm_model_id` 是已存在且有效的模型 ID
 - `extra.llm` 配置参数将覆盖模型的默认配置
-- 如需修改语音合成音色，请更新 `tts_voice_id`，详见[智能体 API](./agent.md#更新智能体)。
+- 如需修改语音合成音色，请更新 `tts_voice_id`，详见[智能体 API](./agent.md#_4-更新智能体)。
 - 建议在生产环境中对参数进行充分测试
 :::
 

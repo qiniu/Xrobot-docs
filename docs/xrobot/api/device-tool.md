@@ -64,6 +64,7 @@ const deviceToolBodyParams = [
 
 const listDeviceToolsResponse = `{
   "code": 0,
+  "reqid": "req_123456",
   "data": {
     "tools": [
       {
@@ -88,6 +89,7 @@ const createDeviceToolRequest = `{
 
 const createDeviceToolResponse = `{
   "code": 0,
+  "reqid": "req_123456",
   "data": {
     "id": "9f4b1d7c2e8a4f5b9c0d1e2f3a4b5c6d",
     "name": "self.audio_speaker.set_volume",
@@ -108,6 +110,7 @@ const updateDeviceToolRequest = `{
 
 const updateDeviceToolResponse = `{
   "code": 0,
+  "reqid": "req_123456",
   "data": {
     "id": "9f4b1d7c2e8a4f5b9c0d1e2f3a4b5c6d",
     "name": "self.audio_speaker.set_volume",
@@ -120,29 +123,39 @@ const updateDeviceToolResponse = `{
 
 const deleteDeviceToolResponse = `{
   "code": 0,
+  "reqid": "req_123456",
   "data": null
 }`
 
 const listDeviceToolsStatusCodes = [
-  { code: 0, description: '查询成功' }
+  { code: 0, description: '查询成功' },
+  { code: 401, description: '未授权，token 无效或已过期' },
+  { code: 599, description: '服务端内部异常' }
 ]
 
 const createDeviceToolStatusCodes = [
   { code: 0, description: '新增成功' },
   { code: 400, description: '请求参数错误' },
-  { code: 614, description: '同一用户已配置相同工具名称' }
+  { code: 401, description: '未授权，token 无效或已过期' },
+  { code: 614, description: '同一用户已配置相同工具名称' },
+  { code: 599, description: '服务端内部异常' }
 ]
 
 const updateDeviceToolStatusCodes = [
   { code: 0, description: '更新成功' },
   { code: 400, description: '请求参数错误' },
+  { code: 401, description: '未授权，token 无效或已过期' },
   { code: 612, description: '配置不存在，或配置不属于当前用户' },
-  { code: 614, description: '同一用户已配置相同工具名称' }
+  { code: 614, description: '同一用户已配置相同工具名称' },
+  { code: 599, description: '服务端内部异常' }
 ]
 
 const deleteDeviceToolStatusCodes = [
   { code: 0, description: '删除成功' },
-  { code: 612, description: '配置不存在，或配置不属于当前用户' }
+  { code: 400, description: '请求参数错误' },
+  { code: 401, description: '未授权，token 无效或已过期' },
+  { code: 612, description: '配置不存在，或配置不属于当前用户' },
+  { code: 599, description: '服务端内部异常' }
 ]
 </script>
 
@@ -154,8 +167,12 @@ const deleteDeviceToolStatusCodes = [
 
 `pre_prompt_texts` 是语言代码到提示词数组的映射。语言代码必须与系统语言表中的代码完全匹配；每种语言最多10条提示词，普通用户的描述和单条提示词最长200个字符。
 
+::: info 接口版本与旧路由迁移说明
+原 `/v1/device/tools*` 路径已废弃，计划于 **2027-03-31** 下线。过渡期内继续保持兼容（响应头携带 `Deprecation` 标识），请尽快迁移至下方新版 `/v1/device-tools*` 接口。
+:::
+
 ::: tip 使用说明
-不同设备支持的工具可能不同，请填写设备实际上报的工具名称。原 `/v1/device/tools*` 路径已标记废弃，过渡期内保留兼容，请尽快迁移至 `/v1/device-tools*`。
+不同设备支持的工具可能不同，请填写设备实际上报的工具名称。
 :::
 
 ## 1. 查询设备工具描述
