@@ -12,7 +12,7 @@ const getListHeaders = [
   { name: 'Authorization', type: 'string', required: true, description: '用户认证令牌，格式为 Bearer <token>' }
 ]
 
-// 获取智能体列表 / 按 ID 查询 - 参数定义（不对外暴露 Portal 内部使用的 name 参数）
+// 获取智能体列表 - 参数定义
 const getAgentListParameters = [
   {
     name: 'limit',

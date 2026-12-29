@@ -410,7 +410,7 @@ const deletePreRegStatusCodes = [
   endpoint="/devices"
   method="get"
   title="获取设备列表"
-  description="分页查询当前账号下的设备列表（合并已激活与待激活设备），支持按 agent_id、status 和完整 mac_address 筛选，排除系统体验设备。"
+  description="分页查询当前账号下的设备列表（合并已激活与待激活设备），支持按 agent_id、status 和完整 mac_address 筛选。"
   :parameters="listDevicesQueryParams"
   :headers="authHeaders"
   :requestExample="listDevicesRequest"
@@ -441,7 +441,7 @@ const deletePreRegStatusCodes = [
   :statusCodes="getDeviceCountsStatusCodes"
 />
 
-- `activated_count` 统计正式绑定的设备（包含在线和离线设备），排除系统创建的体验设备。
+- `activated_count` 统计已激活绑定的设备数量（包含在线和离线设备）。
 - `unactivated_count` 统计未使用的预注册记录，与 `GET /v1/devices?status=unactivated` 口径一致。
 - 没有对应记录时返回 `0`。
 
@@ -547,7 +547,7 @@ const deletePreRegStatusCodes = [
 ### 设备详情（`GET /v1/devices/{mac_address}` 的 `data`）
 
 - **`mac_address`**：设备 MAC 地址
-- **`user_id`**：所属用户 ID（字符串，避免前端大整数精度丢失）
+- **`user_id`**：所属用户 ID（字符串）
 - **`agent_id`**：关联的智能体 ID
 - **`status`**：`activated` 或 `unactivated`
 - **`board`**：设备硬件型号（待激活为空字符串）
