@@ -298,19 +298,18 @@ curl -X PUT "https://xrobo.qiniu.com/v1/agents/$agent_id" \
 
 ### 5.1 知识库与智能体绑定
 
-```
-# 将知识库与智能体关联
-curl -X POST "https://api.example.com/v1/agents/{agent_id}/datasets" \
+```bash
+# 将知识库与智能体关联（局部更新，仅传 dataset_ids 即可）
+curl -X PUT "https://xrobo.qiniu.com/v1/agents/{agent_id}" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_API_TOKEN" \
   -d '{
-    "dataset_id": "your_dataset_id",
-    "priority": 1
+    "dataset_ids": ["your_dataset_id"]
   }'
 ```
 
 **控制台页面示例**
-![智能体绑定知识库界面](./imgs/knowledge/k_4.png))
+![智能体绑定知识库界面](./imgs/knowledge/k_4.png)
 
 ### 5.2 多知识库策略
 

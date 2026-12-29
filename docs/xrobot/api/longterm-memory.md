@@ -274,7 +274,7 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
+    "reqid": "req_123456",
     "data": [
         {
             "id": "att_29f49752b7b3467b",
@@ -394,9 +394,9 @@ Authorization: Bearer <token>
 原路径中的 `attention_values` 已规范化为 `attention-values`，旧路径计划于 **2027-03-31** 下线。过渡期内继续保持兼容（响应头携带 `Deprecation` 标识），请尽快迁移至新路径。
 :::
 
-### 3.1 设置单个记忆值
+### 3.1 设置/追加记忆值
 
-为特定用户在某个记忆变量上设置值。POST 接口为 upsert 操作，根据记忆变量的单值/多值模式有不同的行为。
+为特定用户在某个记忆变量上设置或批量追加值。POST 接口为 upsert 操作，根据记忆变量的单值/多值模式有不同的行为。
 
 #### 接口信息
 
@@ -406,10 +406,10 @@ Authorization: Bearer <token>
 
 | 参数 | 类型 | 位置 | 必填 | 说明 |
 |------|------|------|------|------|
-| `memory_id` | string | 路径参数 | 是 | 记忆容器ID |
-| `identify_id` | string | 路径参数 | 是 | 终端用户身份标识（如设备MAC地址） |
-| `attention_id` | string | 路径参数 | 是 | 记忆变量ID |
-| `value` | string | 请求体 | 是 | 要设置的值（最大255字符） |
+| `memory_id` | string | 路径参数 | 是 | 记忆容器 ID |
+| `identify_id` | string | 路径参数 | 是 | 终端用户身份标识（如设备 MAC 地址） |
+| `attention_id` | string | 路径参数 | 是 | 记忆变量 ID |
+| `values` | string[] | 请求体 | 是 | 要设置或追加的值数组（1~100 条，每个值非空且最大 255 字符） |
 
 #### 请求示例
 
@@ -421,7 +421,7 @@ Authorization: Bearer <token>
 
 ```json
 {
-    "value": "川菜"
+    "values": ["川菜"]
 }
 ```
 
@@ -430,7 +430,7 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
+    "reqid": "req_123456",
     "data": {}
 }
 ```
@@ -441,13 +441,14 @@ Authorization: Bearer <token>
 {
     "code": 400,
     "msg": "invalid request",
+    "reqid": "req_123456",
     "data": null
 }
 ```
 
 ::: tip 说明
-- **单值模式**（`is_single_value: true`）：覆盖该变量已有的唯一值
-- **多值模式**（`is_single_value: false`）：如果值已存在则更新时间戳（不重复插入），不存在则插入新值
+- **单值模式**（`is_single_value: true`）：`values` 数组只能包含 1 个元素，覆盖该变量已有的唯一值；传入多个元素返回 `400`
+- **多值模式**（`is_single_value: false`）：支持传入 1~100 个元素批量追加；值已存在则更新时间戳（不重复插入），不存在则插入新值
 :::
 
 ### 3.2 批量替换记忆值
@@ -486,7 +487,7 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
+    "reqid": "req_123456",
     "data": {}
 }
 ```
@@ -497,6 +498,7 @@ Authorization: Bearer <token>
 {
     "code": 400,
     "msg": "single-value attention accepts only one value",
+    "reqid": "req_123456",
     "data": null
 }
 ```
@@ -533,7 +535,7 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
+    "reqid": "req_123456",
     "data": [
         {
             "id": "att_29f49752b7b3467b",
