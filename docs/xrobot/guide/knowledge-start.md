@@ -274,25 +274,23 @@ curl -X GET "https://xrobo.qiniu.com/v1/datasets" \
 
 2. 选择需要关联的知识库id更新智能体
 
-```
-# 将知识库与智能体关联  
-curl -X PUT "https://xrobo.qiniu.com/xiaozhi/agent/$agent_id" \
+```bash
+# 将知识库与智能体关联
+curl -X PUT "https://xrobo.qiniu.com/v1/agents/$agent_id" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_API_TOKEN" \
   -d '{
-    "agentCode": "AGT_1757647593460",
-    "agentName": "星际游子", 
-    "asrModelId": "ASR_DoubaoASR",
-    "chatHistoryConf": 1,
-    "conversationLanguage": "en",
-    "datasetIds": ["46dfd0cfe3624970b534b25836a691ce"],
-    "llmModelId": "LLM_AliLLM",
-    "memModelId": "Memory_mem_local_short"
+    "name": "星际游子",
+    "chat_history_conf": 1,
+    "lang_code": "en",
+    "dataset_ids": ["46dfd0cfe3624970b534b25836a691ce"],
+    "llm_model_id": "LLM_AliLLM",
+    "mem_model_id": "Memory_mem_local_short"
   }'
 ```
 
 ::: tip 参数说明
-- `datasetIds`: 知识库ID数组，支持绑定多个知识库
+- `dataset_ids`: 知识库 ID 数组，支持绑定多个知识库
 - 其他参数为智能体的基础配置参数
 :::
 
@@ -300,19 +298,18 @@ curl -X PUT "https://xrobo.qiniu.com/xiaozhi/agent/$agent_id" \
 
 ### 5.1 知识库与智能体绑定
 
-```
-# 将知识库与智能体关联
-curl -X POST "https://api.example.com/v1/agents/{agent_id}/datasets" \
+```bash
+# 将知识库与智能体关联（局部更新，仅传 dataset_ids 即可）
+curl -X PUT "https://xrobo.qiniu.com/v1/agents/{agent_id}" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_API_TOKEN" \
   -d '{
-    "dataset_id": "your_dataset_id",
-    "priority": 1
+    "dataset_ids": ["your_dataset_id"]
   }'
 ```
 
 **控制台页面示例**
-![智能体绑定知识库界面](./imgs/knowledge/k_4.png))
+![智能体绑定知识库界面](./imgs/knowledge/k_4.png)
 
 ### 5.2 多知识库策略
 

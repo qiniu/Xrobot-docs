@@ -274,7 +274,7 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
+    "reqid": "req_123456",
     "data": [
         {
             "id": "att_29f49752b7b3467b",
@@ -390,34 +390,38 @@ Authorization: Bearer <token>
 
 ## 三、记忆值管理
 
-### 3.1 设置单个记忆值
+::: info 旧路径迁移说明
+原路径中的 `attention_values` 已规范化为 `attention-values`，旧路径计划于 **2027-03-31** 下线。过渡期内继续保持兼容（响应头携带 `Deprecation` 标识），请尽快迁移至新路径。
+:::
 
-为特定用户在某个记忆变量上设置值。POST 接口为 upsert 操作，根据记忆变量的单值/多值模式有不同的行为。
+### 3.1 设置/追加记忆值
+
+为特定用户在某个记忆变量上设置或批量追加值。POST 接口为 upsert 操作，根据记忆变量的单值/多值模式有不同的行为。
 
 #### 接口信息
 
-**请求方式：** `POST /v1/memories/{memory_id}/identifiers/{identify_id}/attention_values/{attention_id}`
+**请求方式：** `POST /v1/memories/{memory_id}/identifiers/{identify_id}/attention-values/{attention_id}`
 
 #### 参数说明
 
 | 参数 | 类型 | 位置 | 必填 | 说明 |
 |------|------|------|------|------|
-| `memory_id` | string | 路径参数 | 是 | 记忆容器ID |
-| `identify_id` | string | 路径参数 | 是 | 终端用户身份标识（如设备MAC地址） |
-| `attention_id` | string | 路径参数 | 是 | 记忆变量ID |
-| `value` | string | 请求体 | 是 | 要设置的值（最大255字符） |
+| `memory_id` | string | 路径参数 | 是 | 记忆容器 ID |
+| `identify_id` | string | 路径参数 | 是 | 终端用户身份标识（如设备 MAC 地址） |
+| `attention_id` | string | 路径参数 | 是 | 记忆变量 ID |
+| `values` | string[] | 请求体 | 是 | 要设置或追加的值数组（1~100 条，每个值非空且最大 255 字符） |
 
 #### 请求示例
 
 ```http
-POST /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention_values/att_29f49752b7b3467b
+POST /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention-values/att_29f49752b7b3467b
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
 
 ```json
 {
-    "value": "川菜"
+    "values": ["川菜"]
 }
 ```
 
@@ -426,7 +430,7 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
+    "reqid": "req_123456",
     "data": {}
 }
 ```
@@ -437,13 +441,14 @@ Authorization: Bearer <token>
 {
     "code": 400,
     "msg": "invalid request",
+    "reqid": "req_123456",
     "data": null
 }
 ```
 
 ::: tip 说明
-- **单值模式**（`is_single_value: true`）：覆盖该变量已有的唯一值
-- **多值模式**（`is_single_value: false`）：如果值已存在则更新时间戳（不重复插入），不存在则插入新值
+- **单值模式**（`is_single_value: true`）：`values` 数组只能包含 1 个元素，覆盖该变量已有的唯一值；传入多个元素返回 `400`
+- **多值模式**（`is_single_value: false`）：支持传入 1~100 个元素批量追加；值已存在则更新时间戳（不重复插入），不存在则插入新值
 :::
 
 ### 3.2 批量替换记忆值
@@ -452,7 +457,7 @@ Authorization: Bearer <token>
 
 #### 接口信息
 
-**请求方式：** `PUT /v1/memories/{memory_id}/identifiers/{identify_id}/attention_values/{attention_id}`
+**请求方式：** `PUT /v1/memories/{memory_id}/identifiers/{identify_id}/attention-values/{attention_id}`
 
 #### 参数说明
 
@@ -466,7 +471,7 @@ Authorization: Bearer <token>
 #### 请求示例
 
 ```http
-PUT /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention_values/att_29f49752b7b3467b
+PUT /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention-values/att_29f49752b7b3467b
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
@@ -482,7 +487,7 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
+    "reqid": "req_123456",
     "data": {}
 }
 ```
@@ -493,6 +498,7 @@ Authorization: Bearer <token>
 {
     "code": 400,
     "msg": "single-value attention accepts only one value",
+    "reqid": "req_123456",
     "data": null
 }
 ```
@@ -508,19 +514,19 @@ Authorization: Bearer <token>
 
 #### 接口信息
 
-**请求方式：** `GET /v1/memories/{memory_id}/identifiers/{identify_id}/attention_values`
+**请求方式：** `GET /v1/memories/{memory_id}/identifiers/{identify_id}/attention-values`
 
 #### 参数说明
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `memoryId` | string | 是 | 记忆容器ID |
+| `memory_id` | string | 是 | 记忆容器 ID |
 | `identify_id` | string | 是 | 终端用户身份标识 |
 
 #### 请求示例
 
 ```http
-GET /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention_values
+GET /v1/memories/mem_a1b2c3d4e5f6789/identifiers/mac_00:1B:44:11:3A:B7/attention-values
 Authorization: Bearer <token>
 ```
 
@@ -529,7 +535,7 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
+    "reqid": "req_123456",
     "data": [
         {
             "id": "att_29f49752b7b3467b",
@@ -805,16 +811,16 @@ Authorization: Bearer <token>
 
 #### 接口信息
 
-**请求方式：** `PUT /xiaozhi/agent/{id}`
+**请求方式：** `PUT /v1/agents/{id}`
 
 #### 参数说明
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `id` | string | 是 | 智能体的唯一标识符 |
-| `memModelId` | string | 否 | 记忆模型ID |
+| `mem_model_id` | string | 否 | 记忆模型 ID |
 
-**memModelId 可选值：**
+**`mem_model_id` 可选值：**
 
 | 值 | 说明 |
 |------|------|
@@ -826,14 +832,14 @@ Authorization: Bearer <token>
 **启用长期记忆：**
 
 ```http
-PUT /xiaozhi/agent/AGT_1750667902769
+PUT /v1/agents/AGT_1750667902769
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
 
 ```json
 {
-    "memModelId": "Memory_long_term_memory"
+    "mem_model_id": "Memory_long_term_memory"
 }
 ```
 
@@ -841,7 +847,7 @@ Authorization: Bearer <token>
 
 ```json
 {
-    "memModelId": "Memory_nomem"
+    "mem_model_id": "Memory_nomem"
 }
 ```
 
@@ -850,8 +856,8 @@ Authorization: Bearer <token>
 ```json
 {
     "code": 0,
-    "msg": "success",
-    "data": null
+    "reqid": "req_123456",
+    "data": {}
 }
 ```
 

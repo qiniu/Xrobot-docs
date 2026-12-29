@@ -133,22 +133,13 @@ curl -X POST "https://api.example.com/v1/memories/mem_a1b2c3d4e5f6789/attentions
 **记忆功能启用示例**：
 
 ```bash
-curl -X PUT "https://api.example.com/xiaozhi/agent/AGT_1750667902769" \
+curl -X PUT "https://xrobo.qiniu.com/v1/agents/AGT_1750667902769" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_API_TOKEN" \
   -d '{
-    "agentCode": "AGT_1750667902769",
-    "agentName": "智能助手小智",
-    "memModelId": "Memory_longterm",
-    "systemPrompt": "你是一个能够记住用户偏好的智能助手，请根据用户的历史信息提供个性化服务。",
-    "extra": {
-      "memory": {
-        "enabled": true,
-        "autoInfer": true,
-        "recallLimit": 15,
-        "retentionDays": 365
-      }
-    }
+    "name": "智能助手小智",
+    "mem_model_id": "Memory_long_term_memory",
+    "system_prompt": "你是一个能够记住用户偏好的智能助手，请根据用户的历史信息提供个性化服务。"
   }'
 ```
 
