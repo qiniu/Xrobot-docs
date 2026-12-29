@@ -45,8 +45,8 @@ const deleteChatHistoryParameters = [
 const deleteChatHistoryStatusCodes = [
   { code: 0, description: '成功', schema: 'ResultDeleteChatHistory' },
   { code: 400, description: 'MAC 地址格式不合法', schema: 'ErrorResponse' },
-  { code: 401, description: '未携带认证凭证或认证凭证无效', schema: 'ErrorResponse' },
-  { code: 403, description: 'Token 已过期或当前用户不是设备拥有者', schema: 'ErrorResponse' },
+  { code: 401, description: '未携带认证凭证、认证凭证无效或 Token 已过期', schema: 'ErrorResponse' },
+  { code: 403, description: '当前用户不是设备拥有者', schema: 'ErrorResponse' },
   { code: 404, description: '设备及当前用户的预注册设备记录均不存在', schema: 'ErrorResponse' },
   { code: 599, description: '服务端数据库等内部异常', schema: 'ErrorResponse' }
 ]
@@ -114,8 +114,7 @@ curl -X DELETE 'https://xrobo.qiniu.com/v1/devices/AB:CA:A9:60:D8:48/chat-histor
 | `code` | `msg` | 场景 |
 |---:|---|---|
 | `400` | `invalid mac address. format: 1a:2b:3c:4d:5e:6f` | MAC 地址格式不合法。 |
-| `401` | `authorization header required` / `invalid token` / `get token failed` | 未携带、格式错误或无效的认证凭证。 |
-| `403` | `token is expired` | 登录 Token 已过期。 |
+| `401` | `authorization header required` / `invalid token` / `get token failed` / `token is expired` | 未携带、格式错误、无效或已过期的认证凭证。 |
 | `403` | `permission denied` | 当前用户不是该已注册设备的拥有者。 |
 | `404` | `device not found` | 设备及当前用户的预注册设备记录均不存在。 |
 | `599` | 具体错误信息 | 服务端数据库等内部异常。 |

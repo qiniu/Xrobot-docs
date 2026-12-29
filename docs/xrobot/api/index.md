@@ -22,13 +22,13 @@ const chapter_root = Chapters.xrobot_api;
 
 ### 通用响应格式
 
-所有 API 的 HTTP 状态码统一为 `200 OK`，业务状态通过响应体中的 `code` 字段传达：
+平台 API 默认返回 HTTP `200 OK`，业务状态通过响应体中的 `code` 字段传达（个别接口另有说明时以具体接口文档为准）：
 
 ```json
 {
   "code": 0,           // 0 表示成功，非 0 表示失败
   "reqid": "req_xxx",  // 请求链路 ID
-  "data": {}           // 响应数据，无数据时为 {}
+  "data": {}           // 响应数据，无数据时为 {} 或 null
 }
 ```
 

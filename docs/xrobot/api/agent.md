@@ -702,7 +702,7 @@ const updateDeviceAgentStatusCodes = [
   { code: 0, description: '切换成功' },
   { code: 400, description: 'MAC 地址或智能体 ID 不合法，或请求体缺失/非合法 JSON' },
   { code: 401, description: '未授权，token 无效或已过期' },
-  { code: 403, description: 'Token 已过期或无设备操作权限' },
+  { code: 403, description: '无设备操作权限' },
   { code: 404, description: '已注册和预注册记录中均不存在该设备' },
   { code: 10043, description: '目标智能体不存在或不属于当前账号' },
   { code: 599, description: '服务端内部异常' }
@@ -967,8 +967,7 @@ curl -X PUT 'https://xrobo.qiniu.com/v1/devices/AB:CA:A9:60:D8:48/agent/03fe2c47
 | `400` | `invalid mac address` / `invalid mac address. format: ...` | MAC 地址为空或格式不合法。 |
 | `400` | `invalid agent id` | 目标智能体 ID 为空。 |
 | `400` | `invalid request body` | 没有请求体或 JSON 格式不正确。 |
-| `401` | `authorization header required` / `invalid token` | 未认证或认证凭证无效。 |
-| `403` | `token is expired` | 登录 Token 已过期。 |
+| `401` | `authorization header required` / `invalid token` / `token is expired` | 未认证、认证凭证无效或登录 Token 已过期。 |
 | `403` | `permission denied` | 当前用户无该设备或预注册设备的操作权限。 |
 | `404` | `device not found` | 已注册和预注册记录中均不存在该 MAC。 |
 | 非 `0` | 智能体不存在或无智能体权限 | 目标智能体不存在、不归属当前用户，或原智能体归属校验失败。 |
